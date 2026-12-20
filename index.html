@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capital Grid — 1P vs 3 CPU</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --board-bg: #e8efe6;
+      --ink: #0f172a;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #475569; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #16a34a; border-color: #22c55e; font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: #15803d; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) 360px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .board-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .board {
+      width: min(82vw, 760px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: 1.35fr repeat(9, 1fr) 1.35fr;
+      grid-template-rows: 1.35fr repeat(9, 1fr) 1.35fr;
+      background: var(--board-bg);
+      color: var(--ink);
+      border: 3px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .tile {
+      border: 1px solid #64748b;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px;
+      font-size: 0.56rem;
+      line-height: 1.05;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .tile.corner { font-size: 0.68rem; font-weight: 700; text-align: center; justify-content: center; align-items: center; background: #dbeafe; }
+    .bar { height: 18%; min-height: 7px; width: 100%; border-bottom: 1px solid #475569; }
+    .tile-name { font-weight: 600; text-align: center; padding: 0 1px; }
+    .tile-price { text-align: center; color: #334155; font-size: 0.52rem; }
+    .houses { display: flex; gap: 1px; justify-content: center; position: absolute; top: 1px; left: 0; right: 0; }
+    .house { width: 5px; height: 5px; background: #16a34a; border: 1px solid #052e16; border-radius: 1px; }
+    .house.hotel { width: 12px; background: #dc2626; border-color: #450a0a; }
+    .owner-dot {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid #0f172a;
+    }
+    .tokens {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      align-content: flex-end;
+      padding: 2px;
+      pointer-events: none;
+    }
+    .token {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 0.55rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid #0f172a;
+    }
+    .center-panel {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      background: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .dice-row { display: flex; gap: 12px; align-items: center; }
+    .die {
+      width: 48px;
+      height: 48px;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 8px;
+      border: 2px solid #0f172a;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .player-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #0f172a;
+      border: 1px solid transparent;
+    }
+    .player-row.active { border-color: #38bdf8; }
+    .player-row.bankrupt { opacity: 0.45; text-decoration: line-through; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .log {
+      height: 220px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+      background: #0f172a;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .log div { border-bottom: 1px solid #1e293b; padding-bottom: 3px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid #64748b;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+    }
+    .modal h3 { margin-top: 0; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Capital Grid — 1P vs 3 CPU</h1>
+    <div class="header-actions">
+      <button id="buildBtn">Build House</button>
+      <button id="soundBtn">Sound: ON</button>
+      <button id="resetBtn">New Game</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="card">
+        <strong>Players</strong>
+        <div id="playersList" style="margin-top:8px;"></div>
+        <div class="controls">
+          <button id="rollBtn" class="primary">Roll Dice</button>
+          <button id="jailPayBtn" disabled>Pay $50 Jail</button>
+          <button id="endTurnBtn" disabled>End Turn</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Event Log</strong>
+        <div class="log" id="log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = {
+      brown: '#7c2d12', lblue: '#38bdf8', pink: '#db2777', orange: '#ea580c',
+      red: '#dc2626', yellow: '#eab308', green: '#16a34a', dblue: '#1d4ed8'
+    };
+
+    const TILES = [
+      { name: 'GO', type: 'go' },
+      { name: 'Pine St', type: 'prop', group: 'brown', price: 60, rent: 4, house: 50 },
+      { name: 'Chest', type: 'chest' },
+      { name: 'Oak Ave', type: 'prop', group: 'brown', price: 60, rent: 8, house: 50 },
+      { name: 'Income Tax', type: 'tax', amount: 200 },
+      { name: 'North Line', type: 'rail', price: 200, rent: 25 },
+      { name: 'Elm Rd', type: 'prop', group: 'lblue', price: 100, rent: 6, house: 50 },
+      { name: 'Chance', type: 'chance' },
+      { name: 'Cedar Ln', type: 'prop', group: 'lblue', price: 100, rent: 6, house: 50 },
+      { name: 'Birch Way', type: 'prop', group: 'lblue', price: 120, rent: 8, house: 50 },
+      { name: 'Jail', type: 'jail' },
+      { name: 'Harbor Pl', type: 'prop', group: 'pink', price: 140, rent: 10, house: 100 },
+      { name: 'Grid Power', type: 'util', price: 150, rent: 12 },
+      { name: 'Bay Blvd', type: 'prop', group: 'pink', price: 140, rent: 10, house: 100 },
+      { name: 'Pier Ave', type: 'prop', group: 'pink', price: 160, rent: 12, house: 100 },
+      { name: 'West Line', type: 'rail', price: 200, rent: 25 },
+      { name: 'Market St', type: 'prop', group: 'orange', price: 180, rent: 14, house: 100 },
+      { name: 'Chest', type: 'chest' },
+      { name: 'Trade Sq', type: 'prop', group: 'orange', price: 180, rent: 14, house: 100 },
+      { name: 'Mint Row', type: 'prop', group: 'orange', price: 200, rent: 16, house: 100 },
+      { name: 'Free Parking', type: 'parking' },
+      { name: 'Crown Ct', type: 'prop', group: 'red', price: 220, rent: 18, house: 150 },
+      { name: 'Chance', type: 'chance' },
+      { name: 'Summit Dr', type: 'prop', group: 'red', price: 220, rent: 18, house: 150 },
+      { name: 'Apex Ave', type: 'prop', group: 'red', price: 240, rent: 20, house: 150 },
+      { name: 'East Line', type: 'rail', price: 200, rent: 25 },
+      { name: 'Solar Way', type: 'prop', group: 'yellow', price: 260, rent: 22, house: 150 },
+      { name: 'Luna Blvd', type: 'prop', group: 'yellow', price: 260, rent: 22, house: 150 },
+      { name: 'Aqua Works', type: 'util', price: 150, rent: 12 },
+      { name: 'Nova Pl', type: 'prop', group: 'yellow', price: 280, rent: 24, house: 150 },
+      { name: 'Go to Jail', type: 'gotojail' },
+      { name: 'Park Ter', type: 'prop', group: 'green', price: 300, rent: 26, house: 200 },
+      { name: 'Meadow Ln', type: 'prop', group: 'green', price: 300, rent: 26, house: 200 },
+      { name: 'Chest', type: 'chest' },
+      { name: 'Valley Rd', type: 'prop', group: 'green', price: 320, rent: 28, house: 200 },
+      { name: 'South Line', type: 'rail', price: 200, rent: 25 },
+      { name: 'Chance', type: 'chance' },
+      { name: 'Vault Cir', type: 'prop', group: 'dblue', price: 350, rent: 35, house: 200 },
+      { name: 'Luxury Tax', type: 'tax', amount: 100 },
+      { name: 'Summit Pk', type: 'prop', group: 'dblue', price: 400, rent: 50, house: 200 }
+    ];
+
+    const CARDS = [
+      { text: 'Bank error in your favor — collect $150.', money: 150 },
+      { text: 'Advance to GO — collect $200.', moveTo: 0, goBonus: 200 },
+      { text: 'School fees — pay $75.', money: -75 },
+      { text: 'Go directly to Jail.', jail: true },
+      { text: 'Dividends from holdings — collect $100.', money: 100 },
+      { text: 'Speeding fine — pay $50.', money: -50 }
+    ];
+
+    const STORAGE_KEY = 'capital_grid_save_v1';
+    let soundOn = true;
+    let state = null;
+    let centerEl = null;
+
+    function beep(freq = 520, dur = 0.08) {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch {}
+    }
+
+    function freshState() {
+      return {
+        turn: 0,
+        rolled: false,
+        doubles: 0,
+        dice: [1, 1],
+        status: 'Your turn — roll the dice.',
+        owners: {},
+        houses: {},
+        logs: ['Game started. 1 Player vs 3 CPUs.'],
+        players: [
+          { id: 0, name: 'You', isCPU: false, color: '#38bdf8', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'human' },
+          { id: 1, name: 'CPU Bot', isCPU: true, color: '#f97316', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'balanced' },
+          { id: 2, name: 'CPU Vault', isCPU: true, color: '#a855f7', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'cautious' },
+          { id: 3, name: 'CPU Blitz', isCPU: true, color: '#ef4444', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'aggressive' }
+        ]
+      };
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function log(msg) {
+      state.logs.unshift(msg);
+      state.logs = state.logs.slice(0, 80);
+    }
+
+    function tileGridCoord(i) {
+      if (i === 0) return [11, 11];
+      if (i < 10) return [11, 11 - i];
+      if (i === 10) return [11, 1];
+      if (i < 20) return [11 - (i - 10), 1];
+      if (i === 20) return [1, 1];
+      if (i < 30) return [1, 1 + (i - 20)];
+      if (i === 30) return [1, 11];
+      return [1 + (i - 30), 11];
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+
+      TILES.forEach((tile, i) => {
+        const [r, c] = tileGridCoord(i);
+        const div = document.createElement('div');
+        div.className = 'tile' + (i % 10 === 0 ? ' corner' : '');
+        div.style.gridRow = r;
+        div.style.gridColumn = c;
+
+        if (tile.group) {
+          const bar = document.createElement('div');
+          bar.className = 'bar';
+          bar.style.background = COLORS[tile.group];
+          div.appendChild(bar);
+        }
+
+        const hCount = state.houses[i] || 0;
+        if (hCount > 0) {
+          const hWrap = document.createElement('div');
+          hWrap.className = 'houses';
+          if (hCount === 5) {
+            const hotel = document.createElement('div');
+            hotel.className = 'house hotel';
+            hWrap.appendChild(hotel);
+          } else {
+            for (let k = 0; k < hCount; k++) {
+              const h = document.createElement('div');
+              h.className = 'house';
+              hWrap.appendChild(h);
+            }
+          }
+          div.appendChild(hWrap);
+        }
+
+        const name = document.createElement('div');
+        name.className = 'tile-name';
+        name.textContent = tile.name;
+        div.appendChild(name);
+
+        if (tile.price) {
+          const price = document.createElement('div');
+          price.className = 'tile-price';
+          price.textContent = `$${tile.price}`;
+          div.appendChild(price);
+        }
+
+        const ownerId = state.owners[i];
+        if (ownerId !== undefined) {
+          const dot = document.createElement('div');
+          dot.className = 'owner-dot';
+          dot.style.background = state.players[ownerId].color;
+          div.appendChild(dot);
+        }
+
+        const tokens = document.createElement('div');
+        tokens.className = 'tokens';
+        state.players.forEach(p => {
+          if (!p.bankrupt && p.pos === i) {
+            const tok = document.createElement('div');
+            tok.className = 'token';
+            tok.style.background = p.color;
+            tok.textContent = p.id === 0 ? 'P' : p.id;
+            tokens.appendChild(tok);
+          }
+        });
+        div.appendChild(tokens);
+        board.appendChild(div);
+      });
+
+      centerEl = document.createElement('div');
+      centerEl.className = 'center-panel';
+      centerEl.innerHTML = `
+        <div class="dice-row">
+          <div class="die">${state.dice[0]}</div>
+          <div class="die">${state.dice[1]}</div>
+        </div>
+        <div id="centerStatus" style="font-weight:600;color:#0f172a;">${state.status}</div>
+      `;
+      board.appendChild(centerEl);
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('playersList');
+      list.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const propsCount = Object.values(state.owners).filter(o => o === p.id).length;
+        const row = document.createElement('div');
+        row.className = 'player-row' + (idx === state.turn ? ' active' : '') + (p.bankrupt ? ' bankrupt' : '');
+        row.innerHTML = `
+          <span class="badge"><span style="width:10px;height:10px;border-radius:50%;background:${p.color};display:inline-block;"></span>${p.name}</span>
+          <span>$${p.cash} · ${propsCount}p</span>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById('log').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+
+      const cur = state.players[state.turn];
+      const humanTurn = !cur.isCPU && !cur.bankrupt;
+      document.getElementById('rollBtn').disabled = !humanTurn || state.rolled;
+      document.getElementById('jailPayBtn').disabled = !humanTurn || cur.jail === 0 || cur.cash < 50 || state.rolled;
+      document.getElementById('endTurnBtn').disabled = !humanTurn || !state.rolled;
+      document.getElementById('buildBtn').disabled = !humanTurn || !getBuildableProps(cur.id).length;
+    }
+
+    function render() {
+      renderBoard();
+      renderSidebar();
+      save();
+    }
+
+    function showModal(title, body, actions) {
+      return new Promise(resolve => {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').textContent = body;
+        const box = document.getElementById('modalActions');
+        box.innerHTML = '';
+        actions.forEach(a => {
+          const btn = document.createElement('button');
+          btn.textContent = a.label;
+          if (a.primary) btn.className = 'primary';
+          btn.onclick = () => {
+            document.getElementById('modalBackdrop').classList.remove('open');
+            resolve(a.value);
+          };
+          box.appendChild(btn);
+        });
+        document.getElementById('modalBackdrop').classList.add('open');
+      });
+    }
+
+    function hasFullGroup(playerId, group) {
+      const groupTiles = TILES.map((t, i) => ({ t, i })).filter(x => x.t.group === group);
+      return groupTiles.length > 0 && groupTiles.every(x => state.owners[x.i] === playerId);
+    }
+
+    function getBuildableProps(playerId) {
+      return TILES
+        .map((t, i) => ({ t, i }))
+        .filter(x => x.t.type === 'prop' && state.owners[x.i] === playerId && hasFullGroup(playerId, x.t.group) && (state.houses[x.i] || 0) < 5);
+    }
+
+    function payMoney(fromId, toId, amount) {
+      const payer = state.players[fromId];
+      if (payer.cash >= amount) {
+        payer.cash -= amount;
+        if (toId !== null) state.players[toId].cash += amount;
+        return;
+      }
+      if (toId !== null) state.players[toId].cash += payer.cash;
+      payer.cash = 0;
+      payer.bankrupt = true;
+      Object.keys(state.owners).forEach(k => {
+        if (state.owners[k] === fromId) {
+          if (toId !== null) state.owners[k] = toId;
+          else delete state.owners[k];
+        }
+      });
+      log(`${payer.name} went bankrupt!`);
+      checkWinner();
+    }
+
+    function checkWinner() {
+      const alive = state.players.filter(p => !p.bankrupt);
+      if (alive.length === 1) {
+        state.status = `${alive[0].name} wins the game!`;
+        log(`🏆 ${alive[0].name} wins!`);
+      }
+    }
+
+    function calcRent(i, ownerId, diceSum) {
+      const tile = TILES[i];
+      if (tile.type === 'rail') {
+        const count = TILES.filter((t, idx) => t.type === 'rail' && state.owners[idx] === ownerId).length;
+        return 25 * Math.pow(2, count - 1);
+      }
+      if (tile.type === 'util') {
+        const count = TILES.filter((t, idx) => t.type === 'util' && state.owners[idx] === ownerId).length;
+        return diceSum * (count === 2 ? 10 : 4);
+      }
+      const h = state.houses[i] || 0;
+      const mult = [1, 4, 10, 22, 30, 42][h];
+      const groupBonus = hasFullGroup(ownerId, tile.group) && h === 0 ? 2 : 1;
+      return tile.rent * mult * groupBonus;
+    }
+
+    async function handleLanding(player, diceSum) {
+      const tile = TILES[player.pos];
+      if (tile.type === 'gotojail') {
+        player.pos = 10;
+        player.jail = 3;
+        state.doubles = 0;
+        log(`${player.name} was sent to Jail.`);
+        return;
+      }
+      if (tile.type === 'tax') {
+        log(`${player.name} paid $${tile.amount} (${tile.name}).`);
+        payMoney(player.id, null, tile.amount);
+        return;
+      }
+      if (tile.type === 'chance' || tile.type === 'chest') {
+        const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+        log(`${player.name} drew: ${card.text}`);
+        if (card.money) {
+          if (card.money > 0) player.cash += card.money;
+          else payMoney(player.id, null, -card.money);
+        }
+        if (card.jail) {
+          player.pos = 10;
+          player.jail = 3;
+        }
+        if (card.moveTo !== undefined) {
+          if (card.goBonus) player.cash += card.goBonus;
+          player.pos = card.moveTo;
+        }
+        return;
+      }
+      if (tile.price) {
+        const ownerId = state.owners[player.pos];
+        if (ownerId === undefined) {
+          let buy = false;
+          if (!player.isCPU) {
+            const ans = await showModal(
+              `Buy ${tile.name}?`,
+              `Price: $${tile.price} · Base rent: $${tile.rent} · Your cash: $${player.cash}`,
+              [
+                { label: 'Pass', value: false },
+                { label: `Buy ($${tile.price})`, value: true, primary: true }
+              ]
+            );
+            buy = ans && player.cash >= tile.price;
+          } else {
+            const reserve = player.style === 'cautious' ? 400 : player.style === 'aggressive' ? 120 : 250;
+            buy = player.cash - tile.price >= reserve;
+          }
+          if (buy) {
+            player.cash -= tile.price;
+            state.owners[player.pos] = player.id;
+            log(`${player.name} bought ${tile.name} for $${tile.price}.`);
+          }
+        } else if (ownerId !== player.id) {
+          const rent = calcRent(player.pos, ownerId, diceSum);
+          log(`${player.name} paid $${rent} rent to ${state.players[ownerId].name} on ${tile.name}.`);
+          payMoney(player.id, ownerId, rent);
+        }
+      }
+    }
+
+    async function rollTurn() {
+      const p = state.players[state.turn];
+      if (p.bankrupt) return;
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      state.dice = [d1, d2];
+      beep(600);
+
+      if (p.jail > 0) {
+        if (d1 === d2) {
+          p.jail = 0;
+          state.rolled = true;
+          log(`${p.name} rolled doubles and left Jail!`);
+        } else {
+          p.jail -= 1;
+          state.rolled = true;
+          state.status = `${p.name} stayed in Jail (${p.jail} left).`;
+          log(`${p.name} failed to roll doubles in Jail.`);
+          render();
+          return;
+        }
+      }
+
+      const isDouble = d1 === d2;
+      state.doubles = isDouble ? state.doubles + 1 : 0;
+      if (state.doubles === 3) {
+        p.pos = 10;
+        p.jail = 3;
+        state.rolled = true;
+        state.doubles = 0;
+        log(`${p.name} rolled 3 doubles — sent to Jail!`);
+        render();
+        return;
+      }
+
+      const oldPos = p.pos;
+      p.pos = (p.pos + d1 + d2) % TILES.length;
+      if (p.pos < oldPos) {
+        p.cash += 200;
+        log(`${p.name} passed GO and collected $200.`);
+      }
+
+      state.rolled = !isDouble;
+      state.status = `${p.name} rolled ${d1 + d2}${isDouble ? ' (Doubles!)' : ''}.`;
+      render();
+      await handleLanding(p, d1 + d2);
+      render();
+    }
+
+    function cpuBuild(p) {
+      const choices = getBuildableProps(p.id);
+      if (!choices.length) return;
+      const pick = choices[0];
+      const reserve = p.style === 'aggressive' ? 200 : 450;
+      if (p.cash - pick.t.house >= reserve) {
+        p.cash -= pick.t.house;
+        state.houses[pick.i] = (state.houses[pick.i] || 0) + 1;
+        log(`${p.name} built a house on ${pick.t.name}.`);
+      }
+    }
+
+    async function nextTurn() {
+      const alive = state.players.filter(p => !p.bankrupt);
+      if (alive.length <= 1) return;
+
+      do {
+        state.turn = (state.turn + 1) % state.players.length;
+      } while (state.players[state.turn].bankrupt);
+
+      state.rolled = false;
+      state.doubles = 0;
+      const cur = state.players[state.turn];
+      state.status = cur.isCPU ? `${cur.name} is thinking...` : 'Your turn — roll the dice.';
+      render();
+
+      if (cur.isCPU) {
+        await new Promise(r => setTimeout(r, 650));
+        if (cur.jail > 0 && cur.cash >= 250) {
+          cur.cash -= 50;
+          cur.jail = 0;
+          log(`${cur.name} paid $50 to leave Jail.`);
+        }
+        await rollTurn();
+        while (!state.rolled && !cur.bankrupt) {
+          await new Promise(r => setTimeout(r, 550));
+          await rollTurn();
+        }
+        cpuBuild(cur);
+        render();
+        await new Promise(r => setTimeout(r, 650));
+        await nextTurn();
+      }
+    }
+
+    document.getElementById('rollBtn').onclick = async () => {
+      await rollTurn();
+      render();
+    };
+
+    document.getElementById('jailPayBtn').onclick = () => {
+      const p = state.players[0];
+      if (p.jail > 0 && p.cash >= 50) {
+        p.cash -= 50;
+        p.jail = 0;
+        log('You paid $50 to leave Jail.');
+        render();
+      }
+    };
+
+    document.getElementById('endTurnBtn').onclick = () => nextTurn();
+
+    document.getElementById('buildBtn').onclick = async () => {
+      const opts = getBuildableProps(0);
+      if (!opts.length) return;
+      const target = opts[0];
+      const ok = await showModal(
+        `Build on ${target.t.name}?`,
+        `Cost: $${target.t.house} · Current level: ${state.houses[target.i] || 0}/5`,
+        [
+          { label: 'Cancel', value: false },
+          { label: 'Build', value: true, primary: true }
+        ]
+      );
+      if (ok && state.players[0].cash >= target.t.house) {
+        state.players[0].cash -= target.t.house;
+        state.houses[target.i] = (state.houses[target.i] || 0) + 1;
+        log(`You built on ${target.t.name}.`);
+        render();
+      }
+    };
+
+    document.getElementById('soundBtn').onclick = e => {
+      soundOn = !soundOn;
+      e.target.textContent = `Sound: ${soundOn ? 'ON' : 'OFF'}`;
+    };
+
+    document.getElementById('resetBtn').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = freshState();
+      render();
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      state = saved && saved.players ? saved : freshState();
+    } catch {
+      state = freshState();
+    }
+    render();
+  </script>
+</body>
+</html>
