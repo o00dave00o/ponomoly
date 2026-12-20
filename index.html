@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Capital Grid — 1P vs 3 CPU</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Capital Grid — Turbo PWA</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #0f172a;
@@ -11,145 +15,158 @@
       --board-bg: #e8efe6;
       --ink: #0f172a;
       --muted: #94a3b8;
-      --accent: #22c55e;
-      --danger: #ef4444;
       --border: #334155;
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app {
+      height: 100dvh;
+      max-width: 460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      gap: 6px;
+      padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
     }
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 12px 20px;
+      gap: 6px;
       background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
     }
-    header h1 { margin: 0; font-size: 1.15rem; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 0.92rem; white-space: nowrap; }
+    .header-actions { display: flex; gap: 4px; flex-wrap: nowrap; }
     button {
       background: #334155;
       color: #fff;
       border: 1px solid #475569;
       border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
+      padding: 5px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     button:hover:not(:disabled) { background: #475569; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary { background: #16a34a; border-color: #22c55e; font-weight: 600; }
-    button.primary:hover:not(:disabled) { background: #15803d; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.warn { background: #b45309; border-color: #f59e0b; }
-    button.warn:hover:not(:disabled) { background: #92400e; }
     button.danger { background: #991b1b; border-color: #ef4444; }
-    button.danger:hover:not(:disabled) { background: #7f1d1d; }
+    button.accent { background: #0369a1; border-color: #38bdf8; }
 
-    main {
+    .players-strip {
       display: grid;
-      grid-template-columns: minmax(320px, 1fr) 390px;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1440px;
-      width: 100%;
-      margin: 0 auto;
-      flex: 1;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
     }
-    @media (max-width: 1024px) {
-      main { grid-template-columns: 1fr; }
+    .p-chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 0.68rem;
+      line-height: 1.2;
+      overflow: hidden;
     }
+    .p-chip.active { border-color: #38bdf8; box-shadow: inset 0 0 0 1px #38bdf8; }
+    .p-chip.bankrupt { opacity: 0.4; text-decoration: line-through; }
+    .p-top { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 
     .board-wrap {
       display: flex;
       justify-content: center;
       align-items: center;
+      min-height: 0;
     }
     .board {
-      width: min(82vw, 760px);
+      width: min(94vw, 412px);
+      max-height: 100%;
       aspect-ratio: 1 / 1;
       display: grid;
-      grid-template-columns: 1.35fr repeat(9, 1fr) 1.35fr;
-      grid-template-rows: 1.35fr repeat(9, 1fr) 1.35fr;
+      grid-template-columns: 1.25fr repeat(9, 1fr) 1.25fr;
+      grid-template-rows: 1.25fr repeat(9, 1fr) 1.25fr;
       background: var(--board-bg);
       color: var(--ink);
-      border: 3px solid #cbd5e1;
+      border: 2px solid #cbd5e1;
       border-radius: 10px;
       overflow: hidden;
       user-select: none;
     }
     .tile {
-      border: 1px solid #64748b;
+      border: 0.5px solid #64748b;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 2px;
-      font-size: 0.56rem;
-      line-height: 1.05;
+      padding: 1px;
+      font-size: 0.4rem;
+      line-height: 1;
       overflow: hidden;
       background: #f8fafc;
       cursor: pointer;
     }
     .tile.mortgaged { background: #cbd5e1; opacity: 0.85; }
-    .tile:hover { outline: 2px solid #0284c7; z-index: 2; }
-    .tile.selected { outline: 3px solid #f59e0b; z-index: 3; }
-    .tile.corner { font-size: 0.68rem; font-weight: 700; text-align: center; justify-content: center; align-items: center; background: #dbeafe; }
-    .bar { height: 18%; min-height: 7px; width: 100%; border-bottom: 1px solid #475569; }
-    .tile-name { font-weight: 600; text-align: center; padding: 0 1px; }
-    .tile-price { text-align: center; color: #334155; font-size: 0.52rem; }
-    .houses { display: flex; gap: 1px; justify-content: center; position: absolute; top: 1px; left: 0; right: 0; }
-    .house { width: 5px; height: 5px; background: #16a34a; border: 1px solid #052e16; border-radius: 1px; }
-    .house.hotel { width: 12px; background: #dc2626; border-color: #450a0a; }
+    .tile.selected { outline: 2px solid #f59e0b; z-index: 3; }
+    .tile.corner { font-size: 0.48rem; font-weight: 800; text-align: center; justify-content: center; align-items: center; background: #dbeafe; }
+    .bar { height: 20%; min-height: 4px; width: 100%; }
+    .tile-name { font-weight: 700; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tile-price { text-align: center; color: #334155; font-size: 0.38rem; }
+    .houses { display: flex; gap: 1px; justify-content: center; position: absolute; top: 0; left: 0; right: 0; }
+    .house { width: 3px; height: 3px; background: #16a34a; border-radius: 1px; }
+    .house.hotel { width: 8px; background: #dc2626; }
     .mortgage-tag {
       position: absolute;
-      top: 2px;
-      right: 2px;
+      top: 1px;
+      right: 1px;
       background: #0f172a;
       color: #fbbf24;
-      font-size: 0.48rem;
+      font-size: 0.36rem;
       font-weight: 800;
-      padding: 1px 3px;
+      padding: 0 2px;
       border-radius: 2px;
     }
     .owner-dot {
       position: absolute;
-      bottom: 2px;
-      right: 2px;
-      width: 8px;
-      height: 8px;
+      bottom: 1px;
+      right: 1px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
-      border: 1px solid #0f172a;
+      border: 0.5px solid #0f172a;
     }
     .tokens {
       position: absolute;
       inset: 0;
       display: flex;
       flex-wrap: wrap;
-      gap: 2px;
+      gap: 1px;
       align-content: flex-end;
-      padding: 2px;
+      padding: 1px;
       pointer-events: none;
     }
     .token {
-      width: 13px;
-      height: 13px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       color: #fff;
-      font-size: 0.55rem;
-      font-weight: 700;
+      font-size: 0.38rem;
+      font-weight: 800;
       display: grid;
       place-items: center;
-      border: 1.5px solid #0f172a;
+      border: 1px solid #0f172a;
     }
     .center-panel {
       grid-column: 2 / 11;
@@ -159,112 +176,63 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 16px;
+      gap: 8px;
+      padding: 10px;
       text-align: center;
     }
-    .dice-row { display: flex; gap: 12px; align-items: center; }
+    .dice-row { display: flex; gap: 8px; align-items: center; }
     .die {
-      width: 48px;
-      height: 48px;
+      width: 34px;
+      height: 34px;
       background: #fff;
       color: #0f172a;
-      border-radius: 8px;
+      border-radius: 6px;
       border: 2px solid #0f172a;
       display: grid;
       place-items: center;
-      font-size: 1.4rem;
-      font-weight: 800;
+      font-size: 1rem;
+      font-weight: 900;
     }
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .status-text { font-size: 0.78rem; font-weight: 700; color: #0f172a; }
+    .ticker {
+      font-size: 0.68rem;
+      color: #334155;
+      max-height: 2.4em;
+      overflow: hidden;
     }
-    .card {
+
+    .inspector-bar {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-    }
-    .inspector-header {
+      padding: 6px 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .inspector-swatch {
-      width: 14px;
-      height: 22px;
-      border-radius: 3px;
-      border: 1px solid #cbd5e1;
-      background: #64748b;
-    }
-    .inspector-meta {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      font-size: 0.84rem;
-      margin-bottom: 8px;
-    }
-    .inspector-meta div {
-      background: #0f172a;
-      padding: 6px 8px;
-      border-radius: 6px;
-    }
-    .rent-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-      background: #0f172a;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .rent-table th, .rent-table td {
-      padding: 5px 8px;
-      border-bottom: 1px solid #1e293b;
-      text-align: left;
-    }
-    .rent-table td:last-child { text-align: right; font-weight: 600; }
-    .rent-table tr.active-tier { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .player-row {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 8px;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      background: #0f172a;
-      border: 1px solid transparent;
+      gap: 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
     }
-    .player-row.active { border-color: #38bdf8; }
-    .player-row.bankrupt { opacity: 0.45; text-decoration: line-through; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
+    .inspector-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .swatch { width: 10px; height: 22px; border-radius: 3px; flex: none; background: #64748b; }
+    .inspector-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inspector-sub { color: var(--muted); font-size: 0.66rem; }
+    .inspector-rent { text-align: right; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
+
+    .actions-dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .log {
-      height: 150px;
-      overflow-y: auto;
-      font-size: 0.84rem;
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 4px;
-      background: #0f172a;
-      padding: 8px;
-      border-radius: 8px;
-    }
-    .log div { border-bottom: 1px solid #1e293b; padding-bottom: 3px; }
+    .actions-dock button { padding: 7px 4px; font-size: 0.7rem; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.75);
+      background: rgba(2, 6, 23, 0.78);
       display: none;
       place-items: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 50;
     }
     .modal-backdrop.open { display: grid; }
@@ -272,94 +240,63 @@
       background: var(--panel);
       border: 1px solid #64748b;
       border-radius: 12px;
-      padding: 20px;
-      max-width: 520px;
+      padding: 16px;
+      max-width: 440px;
       width: 100%;
-      max-height: 88vh;
+      max-height: 82dvh;
       overflow-y: auto;
     }
-    .modal h3 { margin-top: 0; }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
-    .trade-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .trade-col {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .trade-list {
-      max-height: 160px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 6px;
-      font-size: 0.84rem;
-    }
-    .trade-list label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .modal h3 { margin: 0 0 8px; font-size: 1rem; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+    .rent-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #0f172a; border-radius: 6px; }
+    .rent-table th, .rent-table td { padding: 5px 8px; border-bottom: 1px solid #1e293b; text-align: left; }
+    .rent-table td:last-child { text-align: right; font-weight: 700; }
+    .rent-table tr.active-tier { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .trade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .trade-col { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px; }
+    .trade-list { max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 0.78rem; }
+    .trade-list label { display: flex; align-items: center; gap: 5px; }
     select, input[type="number"] {
-      width: 100%;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px 8px;
-      margin-top: 4px;
+      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 5px 6px; margin-top: 3px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Capital Grid — 1P vs 3 CPU</h1>
-    <div class="header-actions">
-      <button id="buildBtn">Build House</button>
-      <button id="sellHouseBtn" class="danger">Sell House</button>
-      <button id="mortgageBtn" class="warn">Mortgage Tile</button>
-      <button id="tradeBtn">Trade CPU</button>
-      <button id="soundBtn">Sound: ON</button>
-      <button id="resetBtn">New Game</button>
-    </div>
-  </header>
+  <div class="app">
+    <header>
+      <h1>Capital Grid</h1>
+      <div class="header-actions">
+        <button id="installBtn" class="accent" style="display:none;">Install</button>
+        <button id="turboBtn">Turbo: 1.0x</button>
+        <button id="soundBtn">SFX</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </header>
 
-  <main>
+    <section class="players-strip" id="playersStrip"></section>
+
     <div class="board-wrap">
       <div class="board" id="board"></div>
     </div>
 
-    <aside class="sidebar">
-      <div class="card" id="inspectorCard">
-        <div class="inspector-header">
-          <div class="inspector-swatch" id="inspectorSwatch"></div>
-          <div>
-            <strong id="inspectorTitle">Tile Inspector</strong>
-            <div id="inspectorSubtitle" style="font-size:0.78rem;color:var(--muted);">Click any board tile</div>
-          </div>
-        </div>
-        <div class="inspector-meta" id="inspectorMeta"></div>
-        <div id="inspectorBody"></div>
-      </div>
-
-      <div class="card">
-        <strong>Players</strong>
-        <div id="playersList" style="margin-top:8px;"></div>
-        <div class="controls">
-          <button id="rollBtn" class="primary">Roll Dice</button>
-          <button id="jailPayBtn" disabled>Pay $50 Jail</button>
-          <button id="endTurnBtn" disabled>End Turn</button>
+    <div class="inspector-bar" id="inspectorBar" title="Tap for full rent table">
+      <div class="inspector-left">
+        <div class="swatch" id="inspectorSwatch"></div>
+        <div style="min-width:0;">
+          <div class="inspector-title" id="inspectorTitle">Pine St</div>
+          <div class="inspector-sub" id="inspectorSub">Unowned · Tap for rent table</div>
         </div>
       </div>
+      <div class="inspector-rent" id="inspectorRent">$4</div>
+    </div>
 
-      <div class="card">
-        <strong>Event Log</strong>
-        <div class="log" id="log"></div>
-      </div>
-    </aside>
-  </main>
+    <div class="actions-dock">
+      <button id="buildBtn">Build</button>
+      <button id="sellHouseBtn" class="danger">Sell</button>
+      <button id="mortgageBtn" class="warn">Mortgage</button>
+      <button id="tradeBtn">Trade</button>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
@@ -380,7 +317,7 @@
       { name: 'Pine St', type: 'prop', group: 'brown', price: 60, rent: 4, house: 50 },
       { name: 'Chest', type: 'chest' },
       { name: 'Oak Ave', type: 'prop', group: 'brown', price: 60, rent: 8, house: 50 },
-      { name: 'Income Tax', type: 'tax', amount: 200 },
+      { name: 'Tax', type: 'tax', amount: 200 },
       { name: 'North Line', type: 'rail', price: 200, rent: 25 },
       { name: 'Elm Rd', type: 'prop', group: 'lblue', price: 100, rent: 6, house: 50 },
       { name: 'Chance', type: 'chance' },
@@ -396,7 +333,7 @@
       { name: 'Chest', type: 'chest' },
       { name: 'Trade Sq', type: 'prop', group: 'orange', price: 180, rent: 14, house: 100 },
       { name: 'Mint Row', type: 'prop', group: 'orange', price: 200, rent: 16, house: 100 },
-      { name: 'Free Parking', type: 'parking' },
+      { name: 'Parking', type: 'parking' },
       { name: 'Crown Ct', type: 'prop', group: 'red', price: 220, rent: 18, house: 150 },
       { name: 'Chance', type: 'chance' },
       { name: 'Summit Dr', type: 'prop', group: 'red', price: 220, rent: 18, house: 150 },
@@ -406,7 +343,7 @@
       { name: 'Luna Blvd', type: 'prop', group: 'yellow', price: 260, rent: 22, house: 150 },
       { name: 'Aqua Works', type: 'util', price: 150, rent: 12 },
       { name: 'Nova Pl', type: 'prop', group: 'yellow', price: 280, rent: 24, house: 150 },
-      { name: 'Go to Jail', type: 'gotojail' },
+      { name: 'To Jail', type: 'gotojail' },
       { name: 'Park Ter', type: 'prop', group: 'green', price: 300, rent: 26, house: 200 },
       { name: 'Meadow Ln', type: 'prop', group: 'green', price: 300, rent: 26, house: 200 },
       { name: 'Chest', type: 'chest' },
@@ -414,34 +351,40 @@
       { name: 'South Line', type: 'rail', price: 200, rent: 25 },
       { name: 'Chance', type: 'chance' },
       { name: 'Vault Cir', type: 'prop', group: 'dblue', price: 350, rent: 35, house: 200 },
-      { name: 'Luxury Tax', type: 'tax', amount: 100 },
+      { name: 'Lux Tax', type: 'tax', amount: 100 },
       { name: 'Summit Pk', type: 'prop', group: 'dblue', price: 400, rent: 50, house: 200 }
     ];
 
     const CARDS = [
-      { text: 'Bank error in your favor — collect $150.', money: 150 },
-      { text: 'Advance to GO — collect $200.', moveTo: 0, goBonus: 200 },
-      { text: 'School fees — pay $75.', money: -75 },
-      { text: 'Go directly to Jail.', jail: true },
-      { text: 'Dividends from holdings — collect $100.', money: 100 },
-      { text: 'Speeding fine — pay $50.', money: -50 }
+      { text: 'Bank error — +$150', money: 150 },
+      { text: 'Advance to GO — +$200', moveTo: 0, goBonus: 200 },
+      { text: 'School fees — -$75', money: -75 },
+      { text: 'Go to Jail', jail: true },
+      { text: 'Dividends — +$100', money: 100 },
+      { text: 'Speeding fine — -$50', money: -50 }
     ];
 
     const PROP_MULTS = [1, 4, 10, 22, 30, 42];
-    const STORAGE_KEY = 'capital_grid_save_v2';
+    const STORAGE_KEY = 'capital_grid_turbo_v1';
+    const SPEEDS = [1, 2, 4];
+    let speedIdx = 0;
     let soundOn = true;
     let state = null;
     let selectedTile = 1;
-    let centerEl = null;
+    let loopTimer = null;
+    let modalOpen = false;
+    let deferredInstall = null;
 
-    function beep(freq = 520, dur = 0.08) {
+    const delay = (ms) => new Promise((r) => setTimeout(r, Math.max(90, ms / SPEEDS[speedIdx])));
+
+    function beep(freq = 560, dur = 0.06) {
       if (!soundOn) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.frequency.value = freq;
-        gain.gain.value = 0.06;
+        gain.gain.value = 0.05;
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
@@ -452,19 +395,17 @@
     function freshState() {
       return {
         turn: 0,
-        rolled: false,
-        doubles: 0,
         dice: [1, 1],
-        status: 'Your turn — roll the dice.',
+        status: 'Turbo loop live',
         owners: {},
         houses: {},
         mortgaged: {},
-        logs: ['Game started. 1 Player vs 3 CPUs.'],
+        logs: ['Fast & loose mode started.'],
         players: [
           { id: 0, name: 'You', isCPU: false, color: '#38bdf8', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'human' },
-          { id: 1, name: 'CPU Bot', isCPU: true, color: '#f97316', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'balanced' },
-          { id: 2, name: 'CPU Vault', isCPU: true, color: '#a855f7', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'cautious' },
-          { id: 3, name: 'CPU Blitz', isCPU: true, color: '#ef4444', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'aggressive' }
+          { id: 1, name: 'Bot', isCPU: true, color: '#f97316', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'balanced' },
+          { id: 2, name: 'Vault', isCPU: true, color: '#a855f7', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'cautious' },
+          { id: 3, name: 'Blitz', isCPU: true, color: '#ef4444', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'aggressive' }
         ]
       };
     }
@@ -475,7 +416,7 @@
 
     function log(msg) {
       state.logs.unshift(msg);
-      state.logs = state.logs.slice(0, 80);
+      state.logs = state.logs.slice(0, 40);
     }
 
     function tileGridCoord(i) {
@@ -489,348 +430,39 @@
       return [1 + (i - 30), 11];
     }
 
-    function formatHouseLabel(h) {
-      if (h === 5) return '1 Hotel (5)';
-      if (h > 0) return `${h} House${h > 1 ? 's' : ''}`;
-      return 'None';
-    }
-
-    function mortgageValue(idx) {
-      return Math.floor((TILES[idx].price || 0) * 0.5);
-    }
-
-    function unmortgageCost(idx) {
-      return Math.ceil(mortgageValue(idx) * 1.1);
-    }
-
-    function houseRefund(idx) {
-      return Math.floor((TILES[idx].house || 0) * 0.5);
-    }
+    const mortgageValue = (idx) => Math.floor((TILES[idx].price || 0) * 0.5);
+    const unmortgageCost = (idx) => Math.ceil(mortgageValue(idx) * 1.1);
+    const houseRefund = (idx) => Math.floor((TILES[idx].house || 0) * 0.5);
 
     function hasFullGroup(playerId, group) {
-      const groupTiles = TILES.map((t, i) => ({ t, i })).filter(x => x.t.group === group);
-      return groupTiles.length > 0 && groupTiles.every(x => state.owners[x.i] === playerId && !state.mortgaged[x.i]);
+      const groupTiles = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.group === group);
+      return groupTiles.length > 0 && groupTiles.every((x) => state.owners[x.i] === playerId && !state.mortgaged[x.i]);
     }
 
     function groupHasHouses(playerId, group) {
       return TILES.some((t, i) => t.group === group && state.owners[i] === playerId && (state.houses[i] || 0) > 0);
     }
 
+    function getBuildableProps(playerId) {
+      return TILES.map((t, i) => ({ t, i })).filter(
+        (x) => x.t.type === 'prop' && state.owners[x.i] === playerId && !state.mortgaged[x.i] && hasFullGroup(playerId, x.t.group) && (state.houses[x.i] || 0) < 5
+      );
+    }
+
     function getSellableProps(playerId) {
-      return TILES
-        .map((t, i) => ({ t, i }))
-        .filter(x => x.t.type === 'prop' && state.owners[x.i] === playerId && hasFullGroup(playerId, x.t.group) && (state.houses[x.i] || 0) > 0);
-    }
-
-    function renderInspector() {
-      const idx = selectedTile;
-      const tile = TILES[idx];
-      const ownerId = state.owners[idx];
-      const owner = ownerId !== undefined ? state.players[ownerId] : null;
-      const houses = state.houses[idx] || 0;
-      const isMort = !!state.mortgaged[idx];
-
-      document.getElementById('inspectorSwatch').style.background = tile.group ? COLORS[tile.group] : '#475569';
-      document.getElementById('inspectorTitle').textContent = `${tile.name} (#${idx})`;
-      document.getElementById('inspectorSubtitle').textContent =
-        tile.type === 'prop' ? `${tile.group.toUpperCase()} Set · House cost $${tile.house}` :
-        tile.type === 'rail' ? 'Transit Line' :
-        tile.type === 'util' ? 'Utility' : 'Special Space';
-
-      const meta = document.getElementById('inspectorMeta');
-      meta.innerHTML = `
-        <div><strong>Owner:</strong> ${owner ? owner.name : 'Unowned'}</div>
-        <div><strong>Status:</strong> ${isMort ? `Mortgaged ($${unmortgageCost(idx)} to lift)` : (tile.type === 'prop' ? formatHouseLabel(houses) : 'Active')}</div>
-        <div><strong>Price:</strong> ${tile.price ? `$${tile.price}` : tile.amount ? `Tax $${tile.amount}` : '—'}</div>
-        <div><strong>Mortgage:</strong> ${tile.price ? `$${mortgageValue(idx)}` : '—'}</div>
-      `;
-
-      const body = document.getElementById('inspectorBody');
-      if (tile.type === 'prop') {
-        const monopoly = owner && !isMort && houses === 0 && hasFullGroup(ownerId, tile.group);
-        const rows = [
-          { tier: 'Base Rent', val: `$${tile.rent}`, active: owner && !isMort && houses === 0 && !monopoly },
-          { tier: 'Full Set (No Houses)', val: `$${tile.rent * 2}`, active: monopoly },
-          { tier: '1 House', val: `$${tile.rent * PROP_MULTS[1]}`, active: owner && !isMort && houses === 1 },
-          { tier: '2 Houses', val: `$${tile.rent * PROP_MULTS[2]}`, active: owner && !isMort && houses === 2 },
-          { tier: '3 Houses', val: `$${tile.rent * PROP_MULTS[3]}`, active: owner && !isMort && houses === 3 },
-          { tier: '4 Houses', val: `$${tile.rent * PROP_MULTS[4]}`, active: owner && !isMort && houses === 4 },
-          { tier: 'Hotel', val: `$${tile.rent * PROP_MULTS[5]}`, active: owner && !isMort && houses === 5 }
-        ];
-        body.innerHTML = `
-          <table class="rent-table">
-            <thead><tr><th>Tier</th><th>Rent</th></tr></thead>
-            <tbody>${rows.map(r => `<tr class="${r.active ? 'active-tier' : ''}"><td>${r.tier}</td><td>${isMort ? '$0 (Mortgaged)' : r.val}</td></tr>`).join('')}</tbody>
-          </table>
-        `;
-      } else if (tile.type === 'rail') {
-        const ownedRails = owner ? TILES.filter((t, i) => t.type === 'rail' && state.owners[i] === ownerId && !state.mortgaged[i]).length : 0;
-        const rows = [1, 2, 3, 4].map(n => ({
-          tier: `${n} Line${n > 1 ? 's' : ''}`,
-          val: `$${25 * Math.pow(2, n - 1)}`,
-          active: owner && !isMort && ownedRails === n
-        }));
-        body.innerHTML = `
-          <table class="rent-table">
-            <thead><tr><th>Lines Owned</th><th>Rent</th></tr></thead>
-            <tbody>${rows.map(r => `<tr class="${r.active ? 'active-tier' : ''}"><td>${r.tier}</td><td>${isMort ? '$0 (Mortgaged)' : r.val}</td></tr>`).join('')}</tbody>
-          </table>
-        `;
-      } else if (tile.type === 'util') {
-        const ownedUtils = owner ? TILES.filter((t, i) => t.type === 'util' && state.owners[i] === ownerId && !state.mortgaged[i]).length : 0;
-        body.innerHTML = `
-          <table class="rent-table">
-            <thead><tr><th>Utilities Owned</th><th>Rent</th></tr></thead>
-            <tbody>
-              <tr class="${owner && !isMort && ownedUtils === 1 ? 'active-tier' : ''}"><td>1 Utility</td><td>${isMort ? '$0' : '4× Dice'}</td></tr>
-              <tr class="${owner && !isMort && ownedUtils === 2 ? 'active-tier' : ''}"><td>2 Utilities</td><td>${isMort ? '$0' : '10× Dice'}</td></tr>
-            </tbody>
-          </table>
-        `;
-      } else {
-        const note =
-          tile.type === 'go' ? 'Collect $200 when passing or landing on GO.' :
-          tile.type === 'jail' ? 'Just visiting unless sent here; pay $50 or roll doubles to leave.' :
-          tile.type === 'parking' ? 'Safe space with no rent or tax.' :
-          tile.type === 'gotojail' ? 'Move directly to Jail and end movement.' :
-          tile.type === 'tax' ? `Pay $${tile.amount} to the bank on landing.` :
-          'Draw a card and follow its cash or movement effect.';
-        body.innerHTML = `<div style="font-size:0.84rem;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:6px;">${note}</div>`;
-      }
-    }
-
-    function renderBoard() {
-      const board = document.getElementById('board');
-      board.innerHTML = '';
-
-      TILES.forEach((tile, i) => {
-        const [r, c] = tileGridCoord(i);
-        const isMort = !!state.mortgaged[i];
-        const div = document.createElement('div');
-        div.className = 'tile' + (i % 10 === 0 ? ' corner' : '') + (i === selectedTile ? ' selected' : '') + (isMort ? ' mortgaged' : '');
-        div.style.gridRow = r;
-        div.style.gridColumn = c;
-        div.onclick = () => {
-          selectedTile = i;
-          renderBoard();
-          renderInspector();
-          updateActionButtons();
-        };
-
-        if (tile.group) {
-          const bar = document.createElement('div');
-          bar.className = 'bar';
-          bar.style.background = COLORS[tile.group];
-          div.appendChild(bar);
-        }
-
-        const hCount = state.houses[i] || 0;
-        if (hCount > 0) {
-          const hWrap = document.createElement('div');
-          hWrap.className = 'houses';
-          if (hCount === 5) {
-            const hotel = document.createElement('div');
-            hotel.className = 'house hotel';
-            hWrap.appendChild(hotel);
-          } else {
-            for (let k = 0; k < hCount; k++) {
-              const h = document.createElement('div');
-              h.className = 'house';
-              hWrap.appendChild(h);
-            }
-          }
-          div.appendChild(hWrap);
-        }
-
-        if (isMort) {
-          const mTag = document.createElement('div');
-          mTag.className = 'mortgage-tag';
-          mTag.textContent = 'M';
-          div.appendChild(mTag);
-        }
-
-        const name = document.createElement('div');
-        name.className = 'tile-name';
-        name.textContent = tile.name;
-        div.appendChild(name);
-
-        if (tile.price) {
-          const price = document.createElement('div');
-          price.className = 'tile-price';
-          price.textContent = `$${tile.price}`;
-          div.appendChild(price);
-        }
-
-        const ownerId = state.owners[i];
-        if (ownerId !== undefined) {
-          const dot = document.createElement('div');
-          dot.className = 'owner-dot';
-          dot.style.background = state.players[ownerId].color;
-          div.appendChild(dot);
-        }
-
-        const tokens = document.createElement('div');
-        tokens.className = 'tokens';
-        state.players.forEach(p => {
-          if (!p.bankrupt && p.pos === i) {
-            const tok = document.createElement('div');
-            tok.className = 'token';
-            tok.style.background = p.color;
-            tok.textContent = p.id === 0 ? 'P' : p.id;
-            tokens.appendChild(tok);
-          }
-        });
-        div.appendChild(tokens);
-        board.appendChild(div);
-      });
-
-      centerEl = document.createElement('div');
-      centerEl.className = 'center-panel';
-      centerEl.innerHTML = `
-        <div class="dice-row">
-          <div class="die">${state.dice[0]}</div>
-          <div class="die">${state.dice[1]}</div>
-        </div>
-        <div id="centerStatus" style="font-weight:600;color:#0f172a;">${state.status}</div>
-      `;
-      board.appendChild(centerEl);
+      return TILES.map((t, i) => ({ t, i })).filter(
+        (x) => x.t.type === 'prop' && state.owners[x.i] === playerId && hasFullGroup(playerId, x.t.group) && (state.houses[x.i] || 0) > 0
+      );
     }
 
     function canMortgageTile(playerId, idx) {
       const tile = TILES[idx];
-      if (!tile || !tile.price) return false;
-      if (state.owners[idx] !== playerId) return false;
-      if (state.mortgaged[idx]) return false;
-      if ((state.houses[idx] || 0) > 0) return false;
-      if (tile.group && groupHasHouses(playerId, tile.group)) return false;
-      return true;
+      return !!(tile && tile.price && state.owners[idx] === playerId && !state.mortgaged[idx] && !(state.houses[idx] || 0) && !(tile.group && groupHasHouses(playerId, tile.group)));
     }
 
     function canUnmortgageTile(playerId, idx) {
       const tile = TILES[idx];
-      if (!tile || !tile.price) return false;
-      if (state.owners[idx] !== playerId) return false;
-      if (!state.mortgaged[idx]) return false;
-      return state.players[playerId].cash >= unmortgageCost(idx);
-    }
-
-    function updateActionButtons() {
-      const cur = state.players[state.turn];
-      const human = state.players[0];
-      const humanTurn = !cur.isCPU && !cur.bankrupt;
-
-      document.getElementById('rollBtn').disabled = !humanTurn || state.rolled;
-      document.getElementById('jailPayBtn').disabled = !humanTurn || cur.jail === 0 || cur.cash < 50 || state.rolled;
-      document.getElementById('endTurnBtn').disabled = !humanTurn || !state.rolled;
-      document.getElementById('buildBtn').disabled = !humanTurn || !getBuildableProps(human.id).length;
-
-      const sellable = getSellableProps(human.id);
-      const sellBtn = document.getElementById('sellHouseBtn');
-      const selectedSellable = sellable.find(x => x.i === selectedTile) || sellable[0];
-      sellBtn.disabled = human.bankrupt || sellable.length === 0;
-      sellBtn.textContent = selectedSellable
-        ? `Sell House (+$${houseRefund(selectedSellable.i)})`
-        : 'Sell House';
-
-      const mortBtn = document.getElementById('mortgageBtn');
-      if (canUnmortgageTile(human.id, selectedTile)) {
-        mortBtn.disabled = false;
-        mortBtn.textContent = `Unmortgage ($${unmortgageCost(selectedTile)})`;
-      } else if (canMortgageTile(human.id, selectedTile)) {
-        mortBtn.disabled = false;
-        mortBtn.textContent = `Mortgage (+$${mortgageValue(selectedTile)})`;
-      } else {
-        mortBtn.disabled = true;
-        mortBtn.textContent = 'Mortgage Tile';
-      }
-
-      const aliveCPUs = state.players.filter(p => p.isCPU && !p.bankrupt);
-      document.getElementById('tradeBtn').disabled = human.bankrupt || aliveCPUs.length === 0;
-    }
-
-    function renderSidebar() {
-      const list = document.getElementById('playersList');
-      list.innerHTML = '';
-      state.players.forEach((p, idx) => {
-        const propsCount = Object.values(state.owners).filter(o => o === p.id).length;
-        const row = document.createElement('div');
-        row.className = 'player-row' + (idx === state.turn ? ' active' : '') + (p.bankrupt ? ' bankrupt' : '');
-        row.innerHTML = `
-          <span class="badge"><span style="width:10px;height:10px;border-radius:50%;background:${p.color};display:inline-block;"></span>${p.name}</span>
-          <span>$${p.cash} · ${propsCount}p</span>
-        `;
-        list.appendChild(row);
-      });
-
-      document.getElementById('log').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
-      updateActionButtons();
-    }
-
-    function render() {
-      renderBoard();
-      renderInspector();
-      renderSidebar();
-      save();
-    }
-
-    function showModal(title, bodyHtml, actions) {
-      return new Promise(resolve => {
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalBody').innerHTML = bodyHtml;
-        const box = document.getElementById('modalActions');
-        box.innerHTML = '';
-        actions.forEach(a => {
-          const btn = document.createElement('button');
-          btn.textContent = a.label;
-          if (a.primary) btn.className = 'primary';
-          btn.onclick = () => {
-            const val = a.getValue ? a.getValue() : a.value;
-            if (val === undefined) return;
-            document.getElementById('modalBackdrop').classList.remove('open');
-            resolve(val);
-          };
-          box.appendChild(btn);
-        });
-        document.getElementById('modalBackdrop').classList.add('open');
-      });
-    }
-
-    function getBuildableProps(playerId) {
-      return TILES
-        .map((t, i) => ({ t, i }))
-        .filter(x => x.t.type === 'prop' && state.owners[x.i] === playerId && !state.mortgaged[x.i] && hasFullGroup(playerId, x.t.group) && (state.houses[x.i] || 0) < 5);
-    }
-
-    function payMoney(fromId, toId, amount) {
-      const payer = state.players[fromId];
-      if (payer.cash >= amount) {
-        payer.cash -= amount;
-        if (toId !== null) state.players[toId].cash += amount;
-        return;
-      }
-      if (toId !== null) state.players[toId].cash += payer.cash;
-      payer.cash = 0;
-      payer.bankrupt = true;
-      Object.keys(state.owners).forEach(k => {
-        if (Number(state.owners[k]) === fromId) {
-          if (toId !== null) state.owners[k] = toId;
-          else {
-            delete state.owners[k];
-            delete state.houses[k];
-            delete state.mortgaged[k];
-          }
-        }
-      });
-      log(`${payer.name} went bankrupt!`);
-      checkWinner();
-    }
-
-    function checkWinner() {
-      const alive = state.players.filter(p => !p.bankrupt);
-      if (alive.length === 1) {
-        state.status = `${alive[0].name} wins the game!`;
-        log(`🏆 ${alive[0].name} wins!`);
-      }
+      return !!(tile && tile.price && state.owners[idx] === playerId && state.mortgaged[idx] && state.players[playerId].cash >= unmortgageCost(idx));
     }
 
     function calcRent(i, ownerId, diceSum) {
@@ -845,436 +477,421 @@
         return count ? diceSum * (count === 2 ? 10 : 4) : 0;
       }
       const h = state.houses[i] || 0;
-      const mult = PROP_MULTS[h];
-      const groupBonus = hasFullGroup(ownerId, tile.group) && h === 0 ? 2 : 1;
-      return tile.rent * mult * groupBonus;
+      const bonus = hasFullGroup(ownerId, tile.group) && h === 0 ? 2 : 1;
+      return tile.rent * PROP_MULTS[h] * bonus;
     }
 
-    function propertyTradeValue(cpu, idx) {
+    function payMoney(fromId, toId, amount) {
+      const payer = state.players[fromId];
+      if (payer.cash >= amount) {
+        payer.cash -= amount;
+        if (toId !== null) state.players[toId].cash += amount;
+        return;
+      }
+      if (toId !== null) state.players[toId].cash += payer.cash;
+      payer.cash = 0;
+      payer.bankrupt = true;
+      Object.keys(state.owners).forEach((k) => {
+        if (Number(state.owners[k]) === fromId) {
+          if (toId !== null) state.owners[k] = toId;
+          else { delete state.owners[k]; delete state.houses[k]; delete state.mortgaged[k]; }
+        }
+      });
+      log(`${payer.name} bankrupt!`);
+    }
+
+    function openRentModal() {
+      const idx = selectedTile;
       const tile = TILES[idx];
-      let val = tile.price || 0;
-      if (state.mortgaged[idx]) val -= unmortgageCost(idx);
-      if (tile.group) {
-        const sameGroup = TILES.map((t, i) => ({ t, i })).filter(x => x.t.group === tile.group);
-        const cpuOwns = sameGroup.filter(x => state.owners[x.i] === cpu.id).length;
-        const humanOwns = sameGroup.filter(x => state.owners[x.i] === 0).length;
-        if (cpuOwns === sameGroup.length - 1) val *= 1.45;
-        if (humanOwns === sameGroup.length - 1) val *= 1.35;
+      const ownerId = state.owners[idx];
+      const owner = ownerId !== undefined ? state.players[ownerId] : null;
+      const h = state.houses[idx] || 0;
+      const isMort = !!state.mortgaged[idx];
+      let rowsHtml = `<p style="font-size:0.85rem;color:#cbd5e1;">Owner: ${owner ? owner.name : 'Unowned'} · ${isMort ? 'Mortgaged' : `Houses: ${h}`}</p>`;
+
+      if (tile.type === 'prop') {
+        const mono = owner && !isMort && h === 0 && hasFullGroup(ownerId, tile.group);
+        const rows = [
+          ['Base', `$${tile.rent}`, owner && !isMort && h === 0 && !mono],
+          ['Full Set', `$${tile.rent * 2}`, mono],
+          ['1 House', `$${tile.rent * 4}`, owner && !isMort && h === 1],
+          ['2 Houses', `$${tile.rent * 10}`, owner && !isMort && h === 2],
+          ['3 Houses', `$${tile.rent * 22}`, owner && !isMort && h === 3],
+          ['4 Houses', `$${tile.rent * 30}`, owner && !isMort && h === 4],
+          ['Hotel', `$${tile.rent * 42}`, owner && !isMort && h === 5]
+        ];
+        rowsHtml += `<table class="rent-table"><thead><tr><th>Tier</th><th>Rent</th></tr></thead><tbody>${rows.map(([t, v, a]) => `<tr class="${a ? 'active-tier' : ''}"><td>${t}</td><td>${isMort ? '$0' : v}</td></tr>`).join('')}</tbody></table>`;
+      } else if (tile.type === 'rail') {
+        rowsHtml += `<table class="rent-table"><tbody>${[1,2,3,4].map((n) => `<tr><td>${n} Line${n>1?'s':''}</td><td>$${25*Math.pow(2,n-1)}</td></tr>`).join('')}</tbody></table>`;
+      } else if (tile.type === 'util') {
+        rowsHtml += `<table class="rent-table"><tbody><tr><td>1 Utility</td><td>4× Dice</td></tr><tr><td>2 Utilities</td><td>10× Dice</td></tr></tbody></table>`;
       }
-      if (cpu.style === 'aggressive') val *= 1.1;
-      if (cpu.style === 'cautious') val *= 0.9;
-      return Math.round(val);
-    }
-
-    function evaluateTrade(cpu, offerProps, offerCash, reqProps, reqCash) {
-      if (offerCash > state.players[0].cash || reqCash > cpu.cash) return { ok: false, reason: 'Insufficient cash.' };
-      if (offerProps.some(i => (state.houses[i] || 0) > 0) || reqProps.some(i => (state.houses[i] || 0) > 0)) {
-        return { ok: false, reason: 'Sell houses on a property before trading it.' };
-      }
-      const incoming = offerProps.reduce((s, i) => s + propertyTradeValue(cpu, i), 0) + offerCash;
-      const outgoing = reqProps.reduce((s, i) => s + propertyTradeValue(cpu, i), 0) + reqCash;
-      const threshold = cpu.style === 'cautious' ? 1.12 : cpu.style === 'aggressive' ? 0.95 : 1.02;
-      return incoming >= outgoing * threshold
-        ? { ok: true, reason: `${cpu.name} accepts the deal.` }
-        : { ok: false, reason: `${cpu.name} rejected: offer value (${incoming}) < expected (${Math.round(outgoing * threshold)}).` };
-    }
-
-    function executeTrade(partnerId, offerProps, offerCash, reqProps, reqCash) {
-      const human = state.players[0];
-      const cpu = state.players[partnerId];
-      human.cash = human.cash - offerCash + reqCash;
-      cpu.cash = cpu.cash + offerCash - reqCash;
-      offerProps.forEach(i => { state.owners[i] = partnerId; });
-      reqProps.forEach(i => { state.owners[i] = 0; });
-      log(`Trade completed between You and ${cpu.name}.`);
-      render();
-    }
-
-    async function openTradeModal() {
-      const cpus = state.players.filter(p => p.isCPU && !p.bankrupt);
-      if (!cpus.length) return;
-      const humanProps = TILES.map((t, i) => ({ t, i })).filter(x => x.t.price && state.owners[x.i] === 0 && !(state.houses[x.i] || 0));
-
-      const buildHtml = (partnerId) => {
-        const cpu = state.players[partnerId];
-        const cpuProps = TILES.map((t, i) => ({ t, i })).filter(x => x.t.price && state.owners[x.i] === partnerId && !(state.houses[x.i] || 0));
-        return `
-          <label>CPU Partner
-            <select id="tradePartner">
-              ${cpus.map(c => `<option value="${c.id}" ${c.id === partnerId ? 'selected' : ''}>${c.name} ($${c.cash})</option>`).join('')}
-            </select>
-          </label>
-          <div class="trade-grid">
-            <div class="trade-col">
-              <strong>You Offer</strong>
-              <label>Cash ($)<input id="offerCash" type="number" min="0" max="${state.players[0].cash}" value="0" /></label>
-              <div class="trade-list">
-                ${humanProps.length ? humanProps.map(x => `<label><input type="checkbox" class="offer-prop" value="${x.i}" />${x.t.name} ${state.mortgaged[x.i] ? '(M)' : ''}</label>`).join('') : '<span style="color:#94a3b8;">No tradable tiles</span>'}
-              </div>
-            </div>
-            <div class="trade-col">
-              <strong>You Request</strong>
-              <label>Cash ($)<input id="reqCash" type="number" min="0" max="${cpu.cash}" value="0" /></label>
-              <div class="trade-list">
-                ${cpuProps.length ? cpuProps.map(x => `<label><input type="checkbox" class="req-prop" value="${x.i}" />${x.t.name} ${state.mortgaged[x.i] ? '(M)' : ''}</label>`).join('') : '<span style="color:#94a3b8;">No tradable tiles</span>'}
-              </div>
-            </div>
-          </div>
-          <div id="tradeFeedback" style="margin-top:8px;font-size:0.84rem;color:#fbbf24;"></div>
-        `;
-      };
 
       const backdrop = document.getElementById('modalBackdrop');
-      document.getElementById('modalTitle').textContent = 'Trade with CPU';
-      document.getElementById('modalBody').innerHTML = buildHtml(cpus[0].id);
+      modalOpen = true;
+      document.getElementById('modalTitle').textContent = `${tile.name} (#${idx})`;
+      document.getElementById('modalBody').innerHTML = rowsHtml;
       const box = document.getElementById('modalActions');
       box.innerHTML = '';
-
-      const bindPartnerChange = () => {
-        const sel = document.getElementById('tradePartner');
-        sel.onchange = () => {
-          document.getElementById('modalBody').innerHTML = buildHtml(Number(sel.value));
-          bindPartnerChange();
-        };
-      };
-      bindPartnerChange();
-
-      const closeBtn = document.createElement('button');
-      closeBtn.textContent = 'Close';
-      closeBtn.onclick = () => backdrop.classList.remove('open');
-
-      const suggestBtn = document.createElement('button');
-      suggestBtn.textContent = 'CPU Suggest';
-      suggestBtn.onclick = () => {
-        const partnerId = Number(document.getElementById('tradePartner').value);
-        const cpu = state.players[partnerId];
-        const cpuProps = TILES.map((t, i) => ({ t, i })).filter(x => x.t.price && state.owners[x.i] === partnerId && !(state.houses[x.i] || 0));
-        if (!cpuProps.length) {
-          document.getElementById('tradeFeedback').textContent = `${cpu.name} has no tradable tiles.`;
-          return;
-        }
-        const pick = cpuProps[0];
-        const ask = Math.min(state.players[0].cash, Math.round(propertyTradeValue(cpu, pick.i) * 1.05));
-        document.getElementById('offerCash').value = ask;
-        document.querySelectorAll('.req-prop').forEach(cb => { cb.checked = Number(cb.value) === pick.i; });
-        document.getElementById('tradeFeedback').textContent = `${cpu.name} suggests $${ask} for ${pick.t.name}.`;
-      };
-
-      const sendBtn = document.createElement('button');
-      sendBtn.className = 'primary';
-      sendBtn.textContent = 'Propose Trade';
-      sendBtn.onclick = () => {
-        const partnerId = Number(document.getElementById('tradePartner').value);
-        const cpu = state.players[partnerId];
-        const offerCash = Math.max(0, Number(document.getElementById('offerCash').value) || 0);
-        const reqCash = Math.max(0, Number(document.getElementById('reqCash').value) || 0);
-        const offerProps = [...document.querySelectorAll('.offer-prop:checked')].map(cb => Number(cb.value));
-        const reqProps = [...document.querySelectorAll('.req-prop:checked')].map(cb => Number(cb.value));
-        const verdict = evaluateTrade(cpu, offerProps, offerCash, reqProps, reqCash);
-        if (!verdict.ok) {
-          document.getElementById('tradeFeedback').textContent = verdict.reason;
-          return;
-        }
-        executeTrade(partnerId, offerProps, offerCash, reqProps, reqCash);
-        backdrop.classList.remove('open');
-      };
-
-      box.append(closeBtn, suggestBtn, sendBtn);
+      const close = document.createElement('button');
+      close.textContent = 'Close';
+      close.onclick = () => { backdrop.classList.remove('open'); modalOpen = false; };
+      box.appendChild(close);
       backdrop.classList.add('open');
     }
 
-    async function handleLanding(player, diceSum) {
-      const tile = TILES[player.pos];
-      if (tile.type === 'gotojail') {
-        player.pos = 10;
-        player.jail = 3;
-        state.doubles = 0;
-        log(`${player.name} was sent to Jail.`);
-        return;
+    function renderPlayers() {
+      const strip = document.getElementById('playersStrip');
+      strip.innerHTML = state.players.map((p, i) => `
+        <div class="p-chip ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
+          <div class="p-top"><span class="dot" style="background:${p.color}"></span>${p.name}</div>
+          <div>$${p.cash}${p.jail ? ' · J' : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      TILES.forEach((tile, i) => {
+        const [r, c] = tileGridCoord(i);
+        const isMort = !!state.mortgaged[i];
+        const div = document.createElement('div');
+        div.className = 'tile' + (i % 10 === 0 ? ' corner' : '') + (i === selectedTile ? ' selected' : '') + (isMort ? ' mortgaged' : '');
+        div.style.gridRow = r;
+        div.style.gridColumn = c;
+        div.onclick = () => { selectedTile = i; render(); };
+
+        if (tile.group) {
+          const bar = document.createElement('div');
+          bar.className = 'bar';
+          bar.style.background = COLORS[tile.group];
+          div.appendChild(bar);
+        }
+        const h = state.houses[i] || 0;
+        if (h > 0) {
+          const hw = document.createElement('div');
+          hw.className = 'houses';
+          if (h === 5) hw.innerHTML = '<div class="house hotel"></div>';
+          else hw.innerHTML = '<div class="house"></div>'.repeat(h);
+          div.appendChild(hw);
+        }
+        if (isMort) {
+          const m = document.createElement('div');
+          m.className = 'mortgage-tag';
+          m.textContent = 'M';
+          div.appendChild(m);
+        }
+        const name = document.createElement('div');
+        name.className = 'tile-name';
+        name.textContent = tile.name;
+        div.appendChild(name);
+
+        if (tile.price) {
+          const pr = document.createElement('div');
+          pr.className = 'tile-price';
+          pr.textContent = `$${tile.price}`;
+          div.appendChild(pr);
+        }
+        const ownerId = state.owners[i];
+        if (ownerId !== undefined) {
+          const dot = document.createElement('div');
+          dot.className = 'owner-dot';
+          dot.style.background = state.players[ownerId].color;
+          div.appendChild(dot);
+        }
+        const tok = document.createElement('div');
+        tok.className = 'tokens';
+        state.players.forEach((p) => {
+          if (!p.bankrupt && p.pos === i) {
+            tok.innerHTML += `<div class="token" style="background:${p.color}">${p.id === 0 ? 'P' : p.id}</div>`;
+          }
+        });
+        div.appendChild(tok);
+        board.appendChild(div);
+      });
+
+      const center = document.createElement('div');
+      center.className = 'center-panel';
+      center.innerHTML = `
+        <div class="dice-row"><div class="die">${state.dice[0]}</div><div class="die">${state.dice[1]}</div></div>
+        <div class="status-text">${state.status}</div>
+        <div class="ticker">${state.logs[0] || ''}</div>
+      `;
+      board.appendChild(center);
+    }
+
+    function renderInspectorBar() {
+      const tile = TILES[selectedTile];
+      const ownerId = state.owners[selectedTile];
+      const owner = ownerId !== undefined ? state.players[ownerId] : null;
+      const isMort = !!state.mortgaged[selectedTile];
+      document.getElementById('inspectorSwatch').style.background = tile.group ? COLORS[tile.group] : '#475569';
+      document.getElementById('inspectorTitle').textContent = `${tile.name} (${owner ? owner.name : 'Free'})`;
+      document.getElementById('inspectorSub').textContent = isMort ? `Mortgaged · $${unmortgageCost(selectedTile)} lift` : `Houses: ${state.houses[selectedTile] || 0} · Tap for table`;
+      document.getElementById('inspectorRent').textContent = isMort ? '$0' : tile.rent ? `$${tile.rent}+` : '—';
+    }
+
+    function renderDock() {
+      const human = state.players[0];
+      document.getElementById('buildBtn').disabled = human.bankrupt || !getBuildableProps(0).length;
+      const sellable = getSellableProps(0);
+      const sellBtn = document.getElementById('sellHouseBtn');
+      const targetSell = sellable.find((x) => x.i === selectedTile) || sellable[0];
+      sellBtn.disabled = human.bankrupt || !sellable.length;
+      sellBtn.textContent = targetSell ? `Sell +$${houseRefund(targetSell.i)}` : 'Sell';
+
+      const mortBtn = document.getElementById('mortgageBtn');
+      if (canUnmortgageTile(0, selectedTile)) {
+        mortBtn.disabled = false;
+        mortBtn.textContent = `Lift $${unmortgageCost(selectedTile)}`;
+      } else if (canMortgageTile(0, selectedTile)) {
+        mortBtn.disabled = false;
+        mortBtn.textContent = `Mort +$${mortgageValue(selectedTile)}`;
+      } else {
+        mortBtn.disabled = true;
+        mortBtn.textContent = 'Mortgage';
       }
-      if (tile.type === 'tax') {
-        log(`${player.name} paid $${tile.amount} (${tile.name}).`);
-        payMoney(player.id, null, tile.amount);
-        return;
-      }
+      document.getElementById('tradeBtn').disabled = human.bankrupt || !state.players.some((p) => p.isCPU && !p.bankrupt);
+    }
+
+    function render() {
+      renderPlayers();
+      renderBoard();
+      renderInspectorBar();
+      renderDock();
+      save();
+    }
+
+    async function resolveLanding(p, sum) {
+      const tile = TILES[p.pos];
+      if (tile.type === 'gotojail') { p.pos = 10; p.jail = 3; log(`${p.name} → Jail`); return; }
+      if (tile.type === 'tax') { payMoney(p.id, null, tile.amount); log(`${p.name} tax -$${tile.amount}`); return; }
       if (tile.type === 'chance' || tile.type === 'chest') {
         const card = CARDS[Math.floor(Math.random() * CARDS.length)];
-        log(`${player.name} drew: ${card.text}`);
-        if (card.money) {
-          if (card.money > 0) player.cash += card.money;
-          else payMoney(player.id, null, -card.money);
-        }
-        if (card.jail) {
-          player.pos = 10;
-          player.jail = 3;
-        }
-        if (card.moveTo !== undefined) {
-          if (card.goBonus) player.cash += card.goBonus;
-          player.pos = card.moveTo;
-        }
+        log(`${p.name}: ${card.text}`);
+        if (card.money) card.money > 0 ? (p.cash += card.money) : payMoney(p.id, null, -card.money);
+        if (card.jail) { p.pos = 10; p.jail = 3; }
+        if (card.moveTo !== undefined) { if (card.goBonus) p.cash += card.goBonus; p.pos = card.moveTo; }
         return;
       }
       if (tile.price) {
-        const ownerId = state.owners[player.pos];
+        const ownerId = state.owners[p.pos];
         if (ownerId === undefined) {
-          let buy = false;
-          if (!player.isCPU) {
-            const ans = await showModal(
-              `Buy ${tile.name}?`,
-              `Price: $${tile.price} · Base rent: $${tile.rent} · Your cash: $${player.cash}`,
-              [
-                { label: 'Pass', value: false },
-                { label: `Buy ($${tile.price})`, value: true, primary: true }
-              ]
-            );
-            buy = ans && player.cash >= tile.price;
-          } else {
-            const reserve = player.style === 'cautious' ? 400 : player.style === 'aggressive' ? 120 : 250;
-            buy = player.cash - tile.price >= reserve;
+          const reserve = p.isCPU ? (p.style === 'cautious' ? 350 : p.style === 'aggressive' ? 80 : 180) : 140;
+          if (p.cash - tile.price >= reserve) {
+            p.cash -= tile.price;
+            state.owners[p.pos] = p.id;
+            log(`${p.name} bought ${tile.name}`);
           }
-          if (buy) {
-            player.cash -= tile.price;
-            state.owners[player.pos] = player.id;
-            log(`${player.name} bought ${tile.name} for $${tile.price}.`);
-          }
-        } else if (ownerId !== player.id) {
-          if (state.mortgaged[player.pos]) {
-            log(`${tile.name} is mortgaged — no rent owed.`);
-            return;
-          }
-          const rent = calcRent(player.pos, ownerId, diceSum);
-          log(`${player.name} paid $${rent} rent to ${state.players[ownerId].name} on ${tile.name}.`);
-          payMoney(player.id, ownerId, rent);
+        } else if (ownerId !== p.id && !state.mortgaged[p.pos]) {
+          const rent = calcRent(p.pos, ownerId, sum);
+          payMoney(p.id, ownerId, rent);
+          log(`${p.name} paid $${rent} → ${state.players[ownerId].name}`);
         }
       }
     }
 
-    async function rollTurn() {
+    function autoManage(p) {
+      const buildOpts = getBuildableProps(p.id);
+      if (buildOpts.length) {
+        const pick = buildOpts[0];
+        const reserve = p.isCPU ? (p.style === 'aggressive' ? 160 : 350) : 250;
+        if (p.cash - pick.t.house >= reserve) {
+          p.cash -= pick.t.house;
+          state.houses[pick.i] = (state.houses[pick.i] || 0) + 1;
+          log(`${p.name} built on ${pick.t.name}`);
+        }
+      }
+      if (p.cash < 100) {
+        const sellable = getSellableProps(p.id);
+        if (sellable.length) {
+          const pick = sellable[0];
+          state.houses[pick.i] -= 1;
+          p.cash += houseRefund(pick.i);
+          log(`${p.name} sold house on ${pick.t.name}`);
+          return;
+        }
+        const mIdx = Object.keys(state.owners).map(Number).find((i) => Number(state.owners[i]) === p.id && canMortgageTile(p.id, i));
+        if (mIdx !== undefined) {
+          state.mortgaged[mIdx] = true;
+          p.cash += mortgageValue(mIdx);
+          log(`${p.name} mortgaged ${TILES[mIdx].name}`);
+        }
+      } else if (p.cash > 650) {
+        const uIdx = Object.keys(state.mortgaged).map(Number).find((i) => canUnmortgageTile(p.id, i));
+        if (uIdx !== undefined) {
+          p.cash -= unmortgageCost(uIdx);
+          delete state.mortgaged[uIdx];
+          log(`${p.name} lifted ${TILES[uIdx].name}`);
+        }
+      }
+    }
+
+    async function turboStep() {
+      if (modalOpen) { loopTimer = setTimeout(turboStep, 350); return; }
+      const alive = state.players.filter((p) => !p.bankrupt);
+      if (alive.length <= 1) {
+        state.status = `${alive[0]?.name || 'Nobody'} wins!`;
+        render();
+        return;
+      }
+
+      while (state.players[state.turn].bankrupt) {
+        state.turn = (state.turn + 1) % state.players.length;
+      }
       const p = state.players[state.turn];
-      if (p.bankrupt) return;
       const d1 = Math.floor(Math.random() * 6) + 1;
       const d2 = Math.floor(Math.random() * 6) + 1;
       state.dice = [d1, d2];
-      beep(600);
+      beep(620);
 
       if (p.jail > 0) {
-        if (d1 === d2) {
+        if (d1 === d2 || p.cash >= 220) {
+          if (d1 !== d2) p.cash -= 50;
           p.jail = 0;
-          state.rolled = true;
-          log(`${p.name} rolled doubles and left Jail!`);
         } else {
           p.jail -= 1;
-          state.rolled = true;
-          state.status = `${p.name} stayed in Jail (${p.jail} left).`;
-          log(`${p.name} failed to roll doubles in Jail.`);
+          state.status = `${p.name} in Jail`;
+          state.turn = (state.turn + 1) % state.players.length;
           render();
+          loopTimer = setTimeout(turboStep, Math.round(900 / SPEEDS[speedIdx]));
           return;
         }
-      }
-
-      const isDouble = d1 === d2;
-      state.doubles = isDouble ? state.doubles + 1 : 0;
-      if (state.doubles === 3) {
-        p.pos = 10;
-        p.jail = 3;
-        state.rolled = true;
-        state.doubles = 0;
-        log(`${p.name} rolled 3 doubles — sent to Jail!`);
-        render();
-        return;
       }
 
       const oldPos = p.pos;
       p.pos = (p.pos + d1 + d2) % TILES.length;
-      if (p.pos < oldPos) {
-        p.cash += 200;
-        log(`${p.name} passed GO and collected $200.`);
-      }
-
-      state.rolled = !isDouble;
-      state.status = `${p.name} rolled ${d1 + d2}${isDouble ? ' (Doubles!)' : ''}.`;
+      if (p.pos < oldPos) p.cash += 200;
       selectedTile = p.pos;
+      state.status = `${p.name} rolled ${d1 + d2}`;
+      await resolveLanding(p, d1 + d2);
+      autoManage(p);
       render();
-      await handleLanding(p, d1 + d2);
-      render();
+
+      state.turn = (state.turn + 1) % state.players.length;
+      loopTimer = setTimeout(turboStep, Math.round(850 / SPEEDS[speedIdx]));
     }
 
-    function cpuManageAssets(p) {
-      const choices = getBuildableProps(p.id);
-      if (choices.length) {
-        const pick = choices[0];
-        const reserve = p.style === 'aggressive' ? 200 : 450;
-        if (p.cash - pick.t.house >= reserve) {
-          p.cash -= pick.t.house;
-          state.houses[pick.i] = (state.houses[pick.i] || 0) + 1;
-          log(`${p.name} built a house on ${pick.t.name}.`);
-        }
+    document.getElementById('inspectorBar').onclick = openRentModal;
+
+    document.getElementById('buildBtn').onclick = () => {
+      const opts = getBuildableProps(0);
+      const target = opts.find((x) => x.i === selectedTile) || opts[0];
+      if (!target || state.players[0].cash < target.t.house) return;
+      state.players[0].cash -= target.t.house;
+      state.houses[target.i] = (state.houses[target.i] || 0) + 1;
+      log(`You built on ${target.t.name}`);
+      render();
+    };
+
+    document.getElementById('sellHouseBtn').onclick = () => {
+      const opts = getSellableProps(0);
+      const target = opts.find((x) => x.i === selectedTile) || opts[0];
+      if (!target) return;
+      state.houses[target.i] -= 1;
+      state.players[0].cash += houseRefund(target.i);
+      log(`You sold house on ${target.t.name}`);
+      render();
+    };
+
+    document.getElementById('mortgageBtn').onclick = () => {
+      if (canUnmortgageTile(0, selectedTile)) {
+        state.players[0].cash -= unmortgageCost(selectedTile);
+        delete state.mortgaged[selectedTile];
+        log(`You lifted ${TILES[selectedTile].name}`);
+      } else if (canMortgageTile(0, selectedTile)) {
+        state.players[0].cash += mortgageValue(selectedTile);
+        state.mortgaged[selectedTile] = true;
+        log(`You mortgaged ${TILES[selectedTile].name}`);
       }
-      if (p.cash < 120) {
-        const sellable = getSellableProps(p.id);
-        if (sellable.length) {
-          const pick = sellable[0];
-          const refund = houseRefund(pick.i);
-          state.houses[pick.i] -= 1;
-          p.cash += refund;
-          log(`${p.name} sold a house on ${pick.t.name} for $${refund}.`);
+      render();
+    };
+
+    document.getElementById('tradeBtn').onclick = () => {
+      const cpus = state.players.filter((p) => p.isCPU && !p.bankrupt);
+      if (!cpus.length) return;
+      const humanProps = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.price && state.owners[x.i] === 0 && !(state.houses[x.i] || 0));
+      const backdrop = document.getElementById('modalBackdrop');
+      modalOpen = true;
+      const renderTrade = (pid) => {
+        const cpu = state.players[pid];
+        const cpuProps = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.price && state.owners[x.i] === pid && !(state.houses[x.i] || 0));
+        document.getElementById('modalBody').innerHTML = `
+          <select id="tPartner">${cpus.map((c) => `<option value="${c.id}" ${c.id===pid?'selected':''}>${c.name} ($${c.cash})</option>`).join('')}</select>
+          <div class="trade-grid">
+            <div class="trade-col"><strong>Offer</strong><input id="tOffCash" type="number" min="0" max="${state.players[0].cash}" value="0"/><div class="trade-list">${humanProps.map((x) => `<label><input type="checkbox" class="tOff" value="${x.i}"/>${x.t.name}</label>`).join('')}</div></div>
+            <div class="trade-col"><strong>Request</strong><input id="tReqCash" type="number" min="0" max="${cpu.cash}" value="0"/><div class="trade-list">${cpuProps.map((x) => `<label><input type="checkbox" class="tReq" value="${x.i}"/>${x.t.name}</label>`).join('')}</div></div>
+          </div>
+          <div id="tMsg" style="margin-top:6px;font-size:0.78rem;color:#fbbf24;"></div>
+        `;
+        document.getElementById('tPartner').onchange = (e) => renderTrade(Number(e.target.value));
+      };
+      document.getElementById('modalTitle').textContent = 'Quick Trade';
+      renderTrade(cpus[0].id);
+      const box = document.getElementById('modalActions');
+      box.innerHTML = '';
+      const cancel = document.createElement('button');
+      cancel.textContent = 'Close';
+      cancel.onclick = () => { backdrop.classList.remove('open'); modalOpen = false; };
+      const send = document.createElement('button');
+      send.textContent = 'Send';
+      send.onclick = () => {
+        const pid = Number(document.getElementById('tPartner').value);
+        const cpu = state.players[pid];
+        const offC = Math.max(0, Number(document.getElementById('tOffCash').value) || 0);
+        const reqC = Math.max(0, Number(document.getElementById('tReqCash').value) || 0);
+        const offP = [...document.querySelectorAll('.tOff:checked')].map((c) => Number(c.value));
+        const reqP = [...document.querySelectorAll('.tReq:checked')].map((c) => Number(c.value));
+        const valOff = offP.reduce((s, i) => s + (TILES[i].price || 0), 0) + offC;
+        const valReq = reqP.reduce((s, i) => s + (TILES[i].price || 0), 0) + reqC;
+        if (offC > state.players[0].cash || reqC > cpu.cash || valOff < valReq * 0.98) {
+          document.getElementById('tMsg').textContent = 'CPU rejected offer.';
           return;
         }
-        const mortIdx = Object.keys(state.owners).map(Number).find(i => Number(state.owners[i]) === p.id && canMortgageTile(p.id, i));
-        if (mortIdx !== undefined) {
-          const val = mortgageValue(mortIdx);
-          state.mortgaged[mortIdx] = true;
-          p.cash += val;
-          log(`${p.name} mortgaged ${TILES[mortIdx].name} for $${val}.`);
-        }
-      } else if (p.cash > 600) {
-        const unmortIdx = Object.keys(state.mortgaged).map(Number).find(i => canUnmortgageTile(p.id, i));
-        if (unmortIdx !== undefined) {
-          const cost = unmortgageCost(unmortIdx);
-          p.cash -= cost;
-          delete state.mortgaged[unmortIdx];
-          log(`${p.name} unmortgaged ${TILES[unmortIdx].name} for $${cost}.`);
-        }
-      }
-    }
-
-    async function nextTurn() {
-      const alive = state.players.filter(p => !p.bankrupt);
-      if (alive.length <= 1) return;
-
-      do {
-        state.turn = (state.turn + 1) % state.players.length;
-      } while (state.players[state.turn].bankrupt);
-
-      state.rolled = false;
-      state.doubles = 0;
-      const cur = state.players[state.turn];
-      state.status = cur.isCPU ? `${cur.name} is thinking...` : 'Your turn — roll the dice.';
-      render();
-
-      if (cur.isCPU) {
-        await new Promise(r => setTimeout(r, 650));
-        if (cur.jail > 0 && cur.cash >= 250) {
-          cur.cash -= 50;
-          cur.jail = 0;
-          log(`${cur.name} paid $50 to leave Jail.`);
-        }
-        await rollTurn();
-        while (!state.rolled && !cur.bankrupt) {
-          await new Promise(r => setTimeout(r, 550));
-          await rollTurn();
-        }
-        cpuManageAssets(cur);
+        state.players[0].cash = state.players[0].cash - offC + reqC;
+        cpu.cash = cpu.cash + offC - reqC;
+        offP.forEach((i) => { state.owners[i] = pid; });
+        reqP.forEach((i) => { state.owners[i] = 0; });
+        log(`Traded with ${cpu.name}`);
         render();
-        await new Promise(r => setTimeout(r, 650));
-        await nextTurn();
-      }
-    }
-
-    document.getElementById('rollBtn').onclick = async () => {
-      await rollTurn();
-      render();
+        backdrop.classList.remove('open');
+        modalOpen = false;
+      };
+      box.append(cancel, send);
+      backdrop.classList.add('open');
     };
 
-    document.getElementById('jailPayBtn').onclick = () => {
-      const p = state.players[0];
-      if (p.jail > 0 && p.cash >= 50) {
-        p.cash -= 50;
-        p.jail = 0;
-        log('You paid $50 to leave Jail.');
-        render();
-      }
+    document.getElementById('turboBtn').onclick = (e) => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      e.target.textContent = `Turbo: ${SPEEDS[speedIdx]}.0x`;
     };
-
-    document.getElementById('endTurnBtn').onclick = () => nextTurn();
-
-    document.getElementById('buildBtn').onclick = async () => {
-      const opts = getBuildableProps(0);
-      if (!opts.length) return;
-      const target = opts[0];
-      const ok = await showModal(
-        `Build on ${target.t.name}?`,
-        `Cost: $${target.t.house} · Current level: ${state.houses[target.i] || 0}/5`,
-        [
-          { label: 'Cancel', value: false },
-          { label: 'Build', value: true, primary: true }
-        ]
-      );
-      if (ok && state.players[0].cash >= target.t.house) {
-        state.players[0].cash -= target.t.house;
-        state.houses[target.i] = (state.houses[target.i] || 0) + 1;
-        log(`You built on ${target.t.name}.`);
-        render();
-      }
-    };
-
-    document.getElementById('sellHouseBtn').onclick = async () => {
-      const sellable = getSellableProps(0);
-      if (!sellable.length) return;
-      const target = sellable.find(x => x.i === selectedTile) || sellable[0];
-      const refund = houseRefund(target.i);
-      const level = state.houses[target.i] || 0;
-      const ok = await showModal(
-        `Sell house on ${target.t.name}?`,
-        `Refund: $${refund} (50% of build cost) · Current level: ${level}/5`,
-        [
-          { label: 'Cancel', value: false },
-          { label: 'Sell House', value: true, primary: true }
-        ]
-      );
-      if (ok && (state.houses[target.i] || 0) > 0) {
-        state.houses[target.i] -= 1;
-        state.players[0].cash += refund;
-        log(`You sold a house on ${target.t.name} for $${refund}.`);
-        render();
-      }
-    };
-
-    document.getElementById('mortgageBtn').onclick = async () => {
-      const human = state.players[0];
-      const idx = selectedTile;
-      if (canUnmortgageTile(human.id, idx)) {
-        const cost = unmortgageCost(idx);
-        const ok = await showModal(
-          `Unmortgage ${TILES[idx].name}?`,
-          `Pay $${cost} (110% of mortgage value) to restore rent and building.`,
-          [{ label: 'Cancel', value: false }, { label: 'Unmortgage', value: true, primary: true }]
-        );
-        if (ok && human.cash >= cost) {
-          human.cash -= cost;
-          delete state.mortgaged[idx];
-          log(`You unmortgaged ${TILES[idx].name} for $${cost}.`);
-          render();
-        }
-      } else if (canMortgageTile(human.id, idx)) {
-        const val = mortgageValue(idx);
-        const ok = await showModal(
-          `Mortgage ${TILES[idx].name}?`,
-          `Receive $${val} now. Rent drops to $0 while mortgaged.`,
-          [{ label: 'Cancel', value: false }, { label: 'Mortgage', value: true, primary: true }]
-        );
-        if (ok) {
-          human.cash += val;
-          state.mortgaged[idx] = true;
-          log(`You mortgaged ${TILES[idx].name} for $${val}.`);
-          render();
-        }
-      }
-    };
-
-    document.getElementById('tradeBtn').onclick = openTradeModal;
-
-    document.getElementById('soundBtn').onclick = e => {
+    document.getElementById('soundBtn').onclick = (e) => {
       soundOn = !soundOn;
-      e.target.textContent = `Sound: ${soundOn ? 'ON' : 'OFF'}`;
+      e.target.textContent = soundOn ? 'SFX' : 'Mute';
     };
-
     document.getElementById('resetBtn').onclick = () => {
       localStorage.removeItem(STORAGE_KEY);
       state = freshState();
       selectedTile = 1;
       render();
     };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstall = e;
+      document.getElementById('installBtn').style.display = 'inline-block';
+    });
+    document.getElementById('installBtn').onclick = async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+      deferredInstall = null;
+      document.getElementById('installBtn').style.display = 'none';
+    };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -1283,6 +900,7 @@
       state = freshState();
     }
     render();
+    loopTimer = setTimeout(turboStep, 800);
   </script>
 </body>
 </html>
