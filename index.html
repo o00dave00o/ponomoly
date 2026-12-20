@@ -348,6 +348,7 @@
     let selectedTile = 1;
     let loopTimer = null;
     let stepping = false;
+    let rolling = false;
     let modalOpen = false;
     let deferredInstall = null;
 
@@ -620,10 +621,16 @@
       board.appendChild(center);
       const goBtn = document.getElementById('goBtn');
       if (goBtn) {
-        goBtn.onclick = () => {
+        goBtn.disabled = rolling || stepping || modalOpen;
+        goBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (rolling || stepping || modalOpen) return;
           waitingForPlayerGo = false;
+          rolling = true;
+          state.status = 'Rolling...';
           render();
-          scheduleLoop(120);
+          clearLoop();
+          turboStep();
         };
       }
     }
@@ -764,7 +771,8 @@
     }
 
     async function turboStep() {
-      if (stepping || modalOpen || waitingForPlayerGo) return;
+      if (stepping || modalOpen) return;
+      if (waitingForPlayerGo && !rolling) return;
       stepping = true;
       clearLoop();
       try {
@@ -780,7 +788,7 @@
         }
         const p = state.players[state.turn];
 
-        if (!p.isCPU && holdOnYourTurn) {
+        if (!p.isCPU && holdOnYourTurn && !rolling) {
           waitingForPlayerGo = true;
           state.status = 'Your turn — manage or tap Go';
           render();
@@ -836,6 +844,7 @@
         state.turn = (state.turn + 1) % state.players.length;
         scheduleLoop(850);
       } finally {
+        rolling = false;
         stepping = false;
       }
     }
@@ -975,6 +984,8 @@
     document.getElementById('resetBtn').onclick = () => {
       clearLoop();
       waitingForPlayerGo = false;
+      rolling = false;
+      stepping = false;
       modalOpen = false;
       document.getElementById('modalBackdrop').classList.remove('open');
       localStorage.removeItem(STORAGE_KEY);
@@ -1011,3 +1022,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
