@@ -621,7 +621,7 @@
       board.appendChild(center);
       const goBtn = document.getElementById('goBtn');
       if (goBtn) {
-        goBtn.disabled = rolling || stepping || modalOpen;
+        goBtn.disabled = rolling || modalOpen;
         goBtn.onclick = (e) => {
           e.stopPropagation();
           if (rolling || stepping || modalOpen) return;
@@ -790,6 +790,7 @@
 
         if (!p.isCPU && holdOnYourTurn && !rolling) {
           waitingForPlayerGo = true;
+          stepping = false;
           state.status = 'Your turn — manage or tap Go';
           render();
           return;
