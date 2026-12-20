@@ -77,7 +77,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 4px 6px;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       line-height: 1.2;
       overflow: hidden;
     }
@@ -377,6 +377,20 @@
       } catch {}
     }
 
+    function randomTraits() {
+      const buyReserve = Math.floor(60 + Math.random() * 340);
+      const buildReserve = Math.floor(120 + Math.random() * 300);
+      const tradeFairness = +(0.9 + Math.random() * 0.25).toFixed(2);
+      const tradeChance = +(0.2 + Math.random() * 0.35).toFixed(2);
+
+      let style = 'balanced';
+      if (buyReserve < 150) style = 'aggressive';
+      else if (buyReserve > 290) style = 'cautious';
+      else if (tradeChance > 0.42) style = 'trader';
+
+      return { style, buyReserve, buildReserve, tradeFairness, tradeChance };
+    }
+
     function freshState() {
       return {
         turn: 0,
@@ -388,9 +402,9 @@
         logs: ['Fast & loose mode started.'],
         players: [
           { id: 0, name: 'You', isCPU: false, color: '#38bdf8', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'human' },
-          { id: 1, name: 'Bot', isCPU: true, color: '#f97316', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'balanced' },
-          { id: 2, name: 'Vault', isCPU: true, color: '#a855f7', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'cautious' },
-          { id: 3, name: 'Blitz', isCPU: true, color: '#ef4444', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'aggressive' }
+          { id: 1, name: 'Bot', isCPU: true, color: '#f97316', cash: 1500, pos: 0, jail: 0, bankrupt: false, ...randomTraits() },
+          { id: 2, name: 'Vault', isCPU: true, color: '#a855f7', cash: 1500, pos: 0, jail: 0, bankrupt: false, ...randomTraits() },
+          { id: 3, name: 'Blitz', isCPU: true, color: '#ef4444', cash: 1500, pos: 0, jail: 0, bankrupt: false, ...randomTraits() }
         ]
       };
     }
@@ -546,6 +560,7 @@
         <div class="p-chip ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
           <div class="p-top"><span class="dot" style="background:${p.color}"></span>${p.name}</div>
           <div>$${p.cash}${p.jail ? ' · J' : ''}</div>
+          ${p.isCPU ? `<div style="color:#94a3b8;font-size:0.56rem;">${p.style}</div>` : ''}
         </div>
       `).join('');
     }
@@ -720,7 +735,7 @@
             }
             return;
           }
-          const reserve = p.style === 'cautious' ? 350 : p.style === 'aggressive' ? 80 : 180;
+          const reserve = p.buyReserve ?? 180;
           if (p.cash - tile.price >= reserve) {
             p.cash -= tile.price;
             state.owners[p.pos] = p.id;
@@ -734,11 +749,64 @@
       }
     }
 
+    async function cpuTryTrade(p) {
+      if (Math.random() > (p.tradeChance ?? 0.3)) return;
+
+      const groups = [...new Set(TILES.map((t) => t.group).filter(Boolean))];
+      for (const group of groups) {
+        const groupIdxs = TILES.map((t, i) => (t.group === group ? i : -1)).filter((i) => i >= 0);
+        const missing = groupIdxs.filter((i) => state.owners[i] !== p.id);
+        if (missing.length !== 1) continue;
+
+        const targetIdx = missing[0];
+        const ownerId = state.owners[targetIdx];
+        if (ownerId === undefined || (state.houses[targetIdx] || 0) > 0) continue;
+
+        const targetPlayer = state.players[ownerId];
+        if (!targetPlayer || targetPlayer.bankrupt) continue;
+
+        const offerCash = Math.min(
+          Math.floor(TILES[targetIdx].price * (1.15 + Math.random() * 0.2)),
+          p.cash - 100
+        );
+        if (offerCash < TILES[targetIdx].price * 0.9) continue;
+
+        if (!targetPlayer.isCPU) {
+          const accept = await showChoiceModal(
+            `${p.name} (${p.style}) wants ${TILES[targetIdx].name}`,
+            `<p style="font-size:0.86rem;color:#cbd5e1;">Offer: <strong>$${offerCash}</strong> cash for <strong>${TILES[targetIdx].name}</strong> (face value $${TILES[targetIdx].price}).</p>`,
+            [
+              { label: 'Decline', value: false },
+              { label: 'Accept', value: true, className: 'primary' }
+            ]
+          );
+          if (accept) {
+            p.cash -= offerCash;
+            targetPlayer.cash += offerCash;
+            state.owners[targetIdx] = p.id;
+            log(`You sold ${TILES[targetIdx].name} to ${p.name} for $${offerCash}`);
+          } else {
+            log(`You declined ${p.name}'s offer for ${TILES[targetIdx].name}`);
+          }
+          return;
+        }
+
+        const fairness = targetPlayer.tradeFairness ?? 1.05;
+        if (offerCash >= TILES[targetIdx].price * fairness) {
+          p.cash -= offerCash;
+          targetPlayer.cash += offerCash;
+          state.owners[targetIdx] = p.id;
+          log(`${p.name} bought ${TILES[targetIdx].name} from ${targetPlayer.name} ($${offerCash})`);
+          return;
+        }
+      }
+    }
+
     function cpuAutoManage(p) {
       const buildOpts = getBuildableProps(p.id);
       if (buildOpts.length) {
         const pick = buildOpts[0];
-        const reserve = p.style === 'aggressive' ? 160 : 350;
+        const reserve = p.buildReserve ?? 250;
         if (p.cash - pick.t.house >= reserve) {
           p.cash -= pick.t.house;
           state.houses[pick.i] = (state.houses[pick.i] || 0) + 1;
@@ -839,7 +907,10 @@
         state.status = `${p.name} rolled ${d1 + d2}`;
         render();
         await resolveLanding(p, d1 + d2);
-        if (p.isCPU) cpuAutoManage(p);
+        if (p.isCPU) {
+          cpuAutoManage(p);
+          await cpuTryTrade(p);
+        }
         render();
 
         state.turn = (state.turn + 1) % state.players.length;
@@ -919,7 +990,7 @@
         const cpu = state.players[pid];
         const cpuProps = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.price && state.owners[x.i] === pid && !(state.houses[x.i] || 0));
         document.getElementById('modalBody').innerHTML = `
-          <select id="tPartner">${cpus.map((c) => `<option value="${c.id}" ${c.id===pid?'selected':''}>${c.name} ($${c.cash})</option>`).join('')}</select>
+          <select id="tPartner">${cpus.map((c) => `<option value="${c.id}" ${c.id===pid?'selected':''}>${c.name} (${c.style} · $${c.cash})</option>`).join('')}</select>
           <div class="trade-grid">
             <div class="trade-col"><strong>Offer</strong><input id="tOffCash" type="number" min="0" max="${state.players[0].cash}" value="0"/><div class="trade-list">${humanProps.map((x) => `<label><input type="checkbox" class="tOff" value="${x.i}"/>${x.t.name}</label>`).join('')}</div></div>
             <div class="trade-col"><strong>Request</strong><input id="tReqCash" type="number" min="0" max="${cpu.cash}" value="0"/><div class="trade-list">${cpuProps.map((x) => `<label><input type="checkbox" class="tReq" value="${x.i}"/>${x.t.name}</label>`).join('')}</div></div>
@@ -947,7 +1018,7 @@
         const reqP = [...document.querySelectorAll('.tReq:checked')].map((c) => Number(c.value));
         const valOff = offP.reduce((s, i) => s + (TILES[i].price || 0), 0) + offC;
         const valReq = reqP.reduce((s, i) => s + (TILES[i].price || 0), 0) + reqC;
-        if (offC > state.players[0].cash || reqC > cpu.cash || valOff < valReq * 0.98) {
+        if (offC > state.players[0].cash || reqC > cpu.cash || valOff < valReq * (cpu.tradeFairness ?? 1)) {
           document.getElementById('tMsg').textContent = 'CPU rejected offer.';
           return;
         }
@@ -1023,4 +1094,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
