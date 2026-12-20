@@ -86,12 +86,7 @@
     .p-top { display: flex; align-items: center; gap: 4px; font-weight: 700; }
     .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 
-    .board-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 0;
-    }
+    .board-wrap { display: flex; justify-content: center; align-items: center; min-height: 0; }
     .board {
       width: min(94vw, 412px);
       max-height: 100%;
@@ -129,90 +124,38 @@
     .house { width: 3px; height: 3px; background: #16a34a; border-radius: 1px; }
     .house.hotel { width: 8px; background: #dc2626; }
     .mortgage-tag {
-      position: absolute;
-      top: 1px;
-      right: 1px;
-      background: #0f172a;
-      color: #fbbf24;
-      font-size: 0.36rem;
-      font-weight: 800;
-      padding: 0 2px;
-      border-radius: 2px;
+      position: absolute; top: 1px; right: 1px; background: #0f172a; color: #fbbf24;
+      font-size: 0.36rem; font-weight: 800; padding: 0 2px; border-radius: 2px;
     }
     .owner-dot {
-      position: absolute;
-      bottom: 1px;
-      right: 1px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      border: 0.5px solid #0f172a;
+      position: absolute; bottom: 1px; right: 1px; width: 5px; height: 5px;
+      border-radius: 50%; border: 0.5px solid #0f172a;
     }
     .tokens {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1px;
-      align-content: flex-end;
-      padding: 1px;
-      pointer-events: none;
+      position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 1px;
+      align-content: flex-end; padding: 1px; pointer-events: none;
     }
     .token {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      color: #fff;
-      font-size: 0.38rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      border: 1px solid #0f172a;
+      width: 9px; height: 9px; border-radius: 50%; color: #fff; font-size: 0.38rem;
+      font-weight: 800; display: grid; place-items: center; border: 1px solid #0f172a;
     }
     .center-panel {
-      grid-column: 2 / 11;
-      grid-row: 2 / 11;
-      background: #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px;
-      text-align: center;
+      grid-column: 2 / 11; grid-row: 2 / 11; background: #e2e8f0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 8px; text-align: center;
     }
     .dice-row { display: flex; gap: 8px; align-items: center; }
     .die {
-      width: 34px;
-      height: 34px;
-      background: #fff;
-      color: #0f172a;
-      border-radius: 6px;
-      border: 2px solid #0f172a;
-      display: grid;
-      place-items: center;
-      font-size: 1rem;
-      font-weight: 900;
+      width: 34px; height: 34px; background: #fff; color: #0f172a; border-radius: 6px;
+      border: 2px solid #0f172a; display: grid; place-items: center; font-size: 1rem; font-weight: 900;
     }
-    .status-text { font-size: 0.78rem; font-weight: 700; color: #0f172a; }
-    .ticker {
-      font-size: 0.68rem;
-      color: #334155;
-      max-height: 2.4em;
-      overflow: hidden;
-    }
+    .status-text { font-size: 0.76rem; font-weight: 700; color: #0f172a; }
+    .ticker { font-size: 0.66rem; color: #334155; max-height: 2.4em; overflow: hidden; }
 
     .inspector-bar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.74rem;
-      cursor: pointer;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 0.74rem; cursor: pointer;
     }
     .inspector-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .swatch { width: 10px; height: 22px; border-radius: 3px; flex: none; background: #64748b; }
@@ -220,32 +163,17 @@
     .inspector-sub { color: var(--muted); font-size: 0.66rem; }
     .inspector-rent { text-align: right; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
 
-    .actions-dock {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
+    .actions-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .actions-dock button { padding: 7px 4px; font-size: 0.7rem; }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      place-items: center;
-      padding: 14px;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      display: none; place-items: center; padding: 14px; z-index: 50;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      background: var(--panel);
-      border: 1px solid #64748b;
-      border-radius: 12px;
-      padding: 16px;
-      max-width: 440px;
-      width: 100%;
-      max-height: 82dvh;
-      overflow-y: auto;
+      background: var(--panel); border: 1px solid #64748b; border-radius: 12px;
+      padding: 16px; max-width: 440px; width: 100%; max-height: 82dvh; overflow-y: auto;
     }
     .modal h3 { margin: 0 0 8px; font-size: 1rem; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
@@ -268,7 +196,8 @@
       <h1>Capital Grid</h1>
       <div class="header-actions">
         <button id="installBtn" class="accent" style="display:none;">Install</button>
-        <button id="turboBtn">Turbo: 1.0x</button>
+        <button id="holdBtn" class="warn">Hold: ON</button>
+        <button id="turboBtn">1.0x</button>
         <button id="soundBtn">SFX</button>
         <button id="resetBtn">Reset</button>
       </div>
@@ -366,15 +295,28 @@
     ];
 
     const PROP_MULTS = [1, 4, 10, 22, 30, 42];
-    const STORAGE_KEY = 'capital_grid_turbo_v2';
+    const STORAGE_KEY = 'capital_grid_turbo_v3';
     const SPEEDS = [1, 2, 4];
     let speedIdx = 0;
+    let holdOnYourTurn = true;
+    let waitingForPlayerGo = false;
     let soundOn = true;
     let state = null;
     let selectedTile = 1;
     let loopTimer = null;
+    let stepping = false;
     let modalOpen = false;
     let deferredInstall = null;
+
+    function clearLoop() {
+      if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
+    }
+
+    function scheduleLoop(ms = 850) {
+      clearLoop();
+      if (modalOpen || waitingForPlayerGo) return;
+      loopTimer = setTimeout(turboStep, Math.max(120, Math.round(ms / SPEEDS[speedIdx])));
+    }
 
     function beep(freq = 560, dur = 0.06) {
       if (!soundOn) return;
@@ -500,6 +442,7 @@
     }
 
     function showChoiceModal(title, bodyHtml, choices) {
+      clearLoop();
       return new Promise((resolve) => {
         const backdrop = document.getElementById('modalBackdrop');
         modalOpen = true;
@@ -515,6 +458,7 @@
             backdrop.classList.remove('open');
             modalOpen = false;
             resolve(c.value);
+            if (!waitingForPlayerGo) scheduleLoop(550);
           };
           box.appendChild(btn);
         });
@@ -628,9 +572,17 @@
       center.innerHTML = `
         <div class="dice-row"><div class="die">${state.dice[0]}</div><div class="die">${state.dice[1]}</div></div>
         <div class="status-text">${state.status}</div>
-        <div class="ticker">${state.logs[0] || ''}</div>
+        ${waitingForPlayerGo ? '<button id="goBtn" class="primary">Your Turn — Go</button>' : `<div class="ticker">${state.logs[0] || ''}</div>`}
       `;
       board.appendChild(center);
+      const goBtn = document.getElementById('goBtn');
+      if (goBtn) {
+        goBtn.onclick = () => {
+          waitingForPlayerGo = false;
+          render();
+          scheduleLoop(120);
+        };
+      }
     }
 
     function renderInspectorBar() {
@@ -760,66 +712,80 @@
     }
 
     async function turboStep() {
-      if (modalOpen) { loopTimer = setTimeout(turboStep, 350); return; }
-      const alive = state.players.filter((p) => !p.bankrupt);
-      if (alive.length <= 1) {
-        state.status = `${alive[0]?.name || 'Nobody'} wins!`;
-        render();
-        return;
-      }
-
-      while (state.players[state.turn].bankrupt) {
-        state.turn = (state.turn + 1) % state.players.length;
-      }
-      const p = state.players[state.turn];
-      const d1 = Math.floor(Math.random() * 6) + 1;
-      const d2 = Math.floor(Math.random() * 6) + 1;
-      state.dice = [d1, d2];
-      beep(620);
-
-      if (p.jail > 0) {
-        if (d1 === d2) {
-          p.jail = 0;
-        } else if (!p.isCPU && p.cash >= 50) {
-          const pay = await showChoiceModal(
-            'Leave Jail?',
-            `<p style="font-size:0.86rem;color:#cbd5e1;">Rolled ${d1}+${d2}. Pay $50 to leave now or stay (${p.jail - 1} left)?</p>`,
-            [{ label: 'Stay', value: false }, { label: 'Pay $50', value: true, className: 'primary' }]
-          );
-          if (pay) { p.cash -= 50; p.jail = 0; }
-          else {
-            p.jail -= 1;
-            state.status = 'You stayed in Jail';
-            state.turn = (state.turn + 1) % state.players.length;
-            render();
-            loopTimer = setTimeout(turboStep, Math.round(900 / SPEEDS[speedIdx]));
-            return;
-          }
-        } else if (p.isCPU && p.cash >= 220) {
-          p.cash -= 50;
-          p.jail = 0;
-        } else {
-          p.jail -= 1;
-          state.status = `${p.name} in Jail`;
-          state.turn = (state.turn + 1) % state.players.length;
+      if (stepping || modalOpen || waitingForPlayerGo) return;
+      stepping = true;
+      clearLoop();
+      try {
+        const alive = state.players.filter((p) => !p.bankrupt);
+        if (alive.length <= 1) {
+          state.status = `${alive[0]?.name || 'Nobody'} wins!`;
           render();
-          loopTimer = setTimeout(turboStep, Math.round(900 / SPEEDS[speedIdx]));
           return;
         }
+
+        while (state.players[state.turn].bankrupt) {
+          state.turn = (state.turn + 1) % state.players.length;
+        }
+        const p = state.players[state.turn];
+
+        if (!p.isCPU && holdOnYourTurn) {
+          waitingForPlayerGo = true;
+          state.status = 'Your turn — manage or tap Go';
+          render();
+          return;
+        }
+
+        const d1 = Math.floor(Math.random() * 6) + 1;
+        const d2 = Math.floor(Math.random() * 6) + 1;
+        state.dice = [d1, d2];
+        beep(620);
+
+        if (p.jail > 0) {
+          if (d1 === d2) {
+            p.jail = 0;
+          } else if (!p.isCPU && p.cash >= 50) {
+            const pay = await showChoiceModal(
+              'Leave Jail?',
+              `<p style="font-size:0.86rem;color:#cbd5e1;">Rolled ${d1}+${d2}. Pay $50 to leave now or stay (${p.jail - 1} left)?</p>`,
+              [{ label: 'Stay', value: false }, { label: 'Pay $50', value: true, className: 'primary' }]
+            );
+            if (pay) { p.cash -= 50; p.jail = 0; }
+            else {
+              p.jail -= 1;
+              state.status = 'You stayed in Jail';
+              state.turn = (state.turn + 1) % state.players.length;
+              render();
+              scheduleLoop(900);
+              return;
+            }
+          } else if (p.isCPU && p.cash >= 220) {
+            p.cash -= 50;
+            p.jail = 0;
+          } else {
+            p.jail -= 1;
+            state.status = `${p.name} in Jail`;
+            state.turn = (state.turn + 1) % state.players.length;
+            render();
+            scheduleLoop(900);
+            return;
+          }
+        }
+
+        const oldPos = p.pos;
+        p.pos = (p.pos + d1 + d2) % TILES.length;
+        if (p.pos < oldPos) p.cash += 200;
+        selectedTile = p.pos;
+        state.status = `${p.name} rolled ${d1 + d2}`;
+        render();
+        await resolveLanding(p, d1 + d2);
+        if (p.isCPU) cpuAutoManage(p);
+        render();
+
+        state.turn = (state.turn + 1) % state.players.length;
+        scheduleLoop(850);
+      } finally {
+        stepping = false;
       }
-
-      const oldPos = p.pos;
-      p.pos = (p.pos + d1 + d2) % TILES.length;
-      if (p.pos < oldPos) p.cash += 200;
-      selectedTile = p.pos;
-      state.status = `${p.name} rolled ${d1 + d2}`;
-      render();
-      await resolveLanding(p, d1 + d2);
-      if (p.isCPU) cpuAutoManage(p);
-      render();
-
-      state.turn = (state.turn + 1) % state.players.length;
-      loopTimer = setTimeout(turboStep, Math.round(850 / SPEEDS[speedIdx]));
     }
 
     document.getElementById('inspectorBar').onclick = openRentModal;
@@ -883,6 +849,7 @@
     document.getElementById('tradeBtn').onclick = () => {
       const cpus = state.players.filter((p) => p.isCPU && !p.bankrupt);
       if (!cpus.length) return;
+      clearLoop();
       const humanProps = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.price && state.owners[x.i] === 0 && !(state.houses[x.i] || 0));
       const backdrop = document.getElementById('modalBackdrop');
       modalOpen = true;
@@ -905,7 +872,7 @@
       box.innerHTML = '';
       const cancel = document.createElement('button');
       cancel.textContent = 'Close';
-      cancel.onclick = () => { backdrop.classList.remove('open'); modalOpen = false; };
+      cancel.onclick = () => { backdrop.classList.remove('open'); modalOpen = false; if (!waitingForPlayerGo) scheduleLoop(550); };
       const send = document.createElement('button');
       send.className = 'primary';
       send.textContent = 'Send';
@@ -930,24 +897,39 @@
         render();
         backdrop.classList.remove('open');
         modalOpen = false;
+        if (!waitingForPlayerGo) scheduleLoop(550);
       };
       box.append(cancel, send);
       backdrop.classList.add('open');
     };
 
+    document.getElementById('holdBtn').onclick = (e) => {
+      holdOnYourTurn = !holdOnYourTurn;
+      e.target.textContent = holdOnYourTurn ? 'Hold: ON' : 'Hold: OFF';
+      if (!holdOnYourTurn && waitingForPlayerGo) {
+        waitingForPlayerGo = false;
+        render();
+        scheduleLoop(120);
+      }
+    };
     document.getElementById('turboBtn').onclick = (e) => {
       speedIdx = (speedIdx + 1) % SPEEDS.length;
-      e.target.textContent = `Turbo: ${SPEEDS[speedIdx]}.0x`;
+      e.target.textContent = `${SPEEDS[speedIdx]}.0x`;
     };
     document.getElementById('soundBtn').onclick = (e) => {
       soundOn = !soundOn;
       e.target.textContent = soundOn ? 'SFX' : 'Mute';
     };
     document.getElementById('resetBtn').onclick = () => {
+      clearLoop();
+      waitingForPlayerGo = false;
+      modalOpen = false;
+      document.getElementById('modalBackdrop').classList.remove('open');
       localStorage.removeItem(STORAGE_KEY);
       state = freshState();
       selectedTile = 1;
       render();
+      scheduleLoop(800);
     };
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -973,7 +955,7 @@
       state = freshState();
     }
     render();
-    loopTimer = setTimeout(turboStep, 800);
+    scheduleLoop(800);
   </script>
 </body>
 </html>
