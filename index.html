@@ -62,6 +62,7 @@
     }
     button:hover:not(:disabled) { background: #475569; }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary { background: #16a34a; border-color: #22c55e; }
     button.warn { background: #b45309; border-color: #f59e0b; }
     button.danger { background: #991b1b; border-color: #ef4444; }
     button.accent { background: #0369a1; border-color: #38bdf8; }
@@ -365,7 +366,7 @@
     ];
 
     const PROP_MULTS = [1, 4, 10, 22, 30, 42];
-    const STORAGE_KEY = 'capital_grid_turbo_v1';
+    const STORAGE_KEY = 'capital_grid_turbo_v2';
     const SPEEDS = [1, 2, 4];
     let speedIdx = 0;
     let soundOn = true;
@@ -374,8 +375,6 @@
     let loopTimer = null;
     let modalOpen = false;
     let deferredInstall = null;
-
-    const delay = (ms) => new Promise((r) => setTimeout(r, Math.max(90, ms / SPEEDS[speedIdx])));
 
     function beep(freq = 560, dur = 0.06) {
       if (!soundOn) return;
@@ -500,6 +499,29 @@
       log(`${payer.name} bankrupt!`);
     }
 
+    function showChoiceModal(title, bodyHtml, choices) {
+      return new Promise((resolve) => {
+        const backdrop = document.getElementById('modalBackdrop');
+        modalOpen = true;
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        const box = document.getElementById('modalActions');
+        box.innerHTML = '';
+        choices.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.textContent = c.label;
+          if (c.className) btn.className = c.className;
+          btn.onclick = () => {
+            backdrop.classList.remove('open');
+            modalOpen = false;
+            resolve(c.value);
+          };
+          box.appendChild(btn);
+        });
+        backdrop.classList.add('open');
+      });
+    }
+
     function openRentModal() {
       const idx = selectedTile;
       const tile = TILES[idx];
@@ -527,17 +549,7 @@
         rowsHtml += `<table class="rent-table"><tbody><tr><td>1 Utility</td><td>4× Dice</td></tr><tr><td>2 Utilities</td><td>10× Dice</td></tr></tbody></table>`;
       }
 
-      const backdrop = document.getElementById('modalBackdrop');
-      modalOpen = true;
-      document.getElementById('modalTitle').textContent = `${tile.name} (#${idx})`;
-      document.getElementById('modalBody').innerHTML = rowsHtml;
-      const box = document.getElementById('modalActions');
-      box.innerHTML = '';
-      const close = document.createElement('button');
-      close.textContent = 'Close';
-      close.onclick = () => { backdrop.classList.remove('open'); modalOpen = false; };
-      box.appendChild(close);
-      backdrop.classList.add('open');
+      showChoiceModal(`${tile.name} (#${idx})`, rowsHtml, [{ label: 'Close', value: true }]);
     }
 
     function renderPlayers() {
@@ -678,7 +690,26 @@
       if (tile.price) {
         const ownerId = state.owners[p.pos];
         if (ownerId === undefined) {
-          const reserve = p.isCPU ? (p.style === 'cautious' ? 350 : p.style === 'aggressive' ? 80 : 180) : 140;
+          if (!p.isCPU) {
+            if (p.cash < tile.price) { log(`Can't afford ${tile.name}`); return; }
+            const buy = await showChoiceModal(
+              `Buy ${tile.name}?`,
+              `<p style="font-size:0.86rem;color:#cbd5e1;">Price: <strong>$${tile.price}</strong> · Base rent: <strong>$${tile.rent}</strong><br/>Your cash: <strong>$${p.cash}</strong></p>`,
+              [
+                { label: 'Pass', value: false },
+                { label: `Buy $${tile.price}`, value: true, className: 'primary' }
+              ]
+            );
+            if (buy) {
+              p.cash -= tile.price;
+              state.owners[p.pos] = p.id;
+              log(`You bought ${tile.name}`);
+            } else {
+              log(`You passed on ${tile.name}`);
+            }
+            return;
+          }
+          const reserve = p.style === 'cautious' ? 350 : p.style === 'aggressive' ? 80 : 180;
           if (p.cash - tile.price >= reserve) {
             p.cash -= tile.price;
             state.owners[p.pos] = p.id;
@@ -692,11 +723,11 @@
       }
     }
 
-    function autoManage(p) {
+    function cpuAutoManage(p) {
       const buildOpts = getBuildableProps(p.id);
       if (buildOpts.length) {
         const pick = buildOpts[0];
-        const reserve = p.isCPU ? (p.style === 'aggressive' ? 160 : 350) : 250;
+        const reserve = p.style === 'aggressive' ? 160 : 350;
         if (p.cash - pick.t.house >= reserve) {
           p.cash -= pick.t.house;
           state.houses[pick.i] = (state.houses[pick.i] || 0) + 1;
@@ -747,8 +778,25 @@
       beep(620);
 
       if (p.jail > 0) {
-        if (d1 === d2 || p.cash >= 220) {
-          if (d1 !== d2) p.cash -= 50;
+        if (d1 === d2) {
+          p.jail = 0;
+        } else if (!p.isCPU && p.cash >= 50) {
+          const pay = await showChoiceModal(
+            'Leave Jail?',
+            `<p style="font-size:0.86rem;color:#cbd5e1;">Rolled ${d1}+${d2}. Pay $50 to leave now or stay (${p.jail - 1} left)?</p>`,
+            [{ label: 'Stay', value: false }, { label: 'Pay $50', value: true, className: 'primary' }]
+          );
+          if (pay) { p.cash -= 50; p.jail = 0; }
+          else {
+            p.jail -= 1;
+            state.status = 'You stayed in Jail';
+            state.turn = (state.turn + 1) % state.players.length;
+            render();
+            loopTimer = setTimeout(turboStep, Math.round(900 / SPEEDS[speedIdx]));
+            return;
+          }
+        } else if (p.isCPU && p.cash >= 220) {
+          p.cash -= 50;
           p.jail = 0;
         } else {
           p.jail -= 1;
@@ -765,8 +813,9 @@
       if (p.pos < oldPos) p.cash += 200;
       selectedTile = p.pos;
       state.status = `${p.name} rolled ${d1 + d2}`;
+      render();
       await resolveLanding(p, d1 + d2);
-      autoManage(p);
+      if (p.isCPU) cpuAutoManage(p);
       render();
 
       state.turn = (state.turn + 1) % state.players.length;
@@ -775,37 +824,60 @@
 
     document.getElementById('inspectorBar').onclick = openRentModal;
 
-    document.getElementById('buildBtn').onclick = () => {
+    document.getElementById('buildBtn').onclick = async () => {
       const opts = getBuildableProps(0);
+      if (!opts.length) return;
       const target = opts.find((x) => x.i === selectedTile) || opts[0];
-      if (!target || state.players[0].cash < target.t.house) return;
-      state.players[0].cash -= target.t.house;
-      state.houses[target.i] = (state.houses[target.i] || 0) + 1;
-      log(`You built on ${target.t.name}`);
-      render();
-    };
-
-    document.getElementById('sellHouseBtn').onclick = () => {
-      const opts = getSellableProps(0);
-      const target = opts.find((x) => x.i === selectedTile) || opts[0];
-      if (!target) return;
-      state.houses[target.i] -= 1;
-      state.players[0].cash += houseRefund(target.i);
-      log(`You sold house on ${target.t.name}`);
-      render();
-    };
-
-    document.getElementById('mortgageBtn').onclick = () => {
-      if (canUnmortgageTile(0, selectedTile)) {
-        state.players[0].cash -= unmortgageCost(selectedTile);
-        delete state.mortgaged[selectedTile];
-        log(`You lifted ${TILES[selectedTile].name}`);
-      } else if (canMortgageTile(0, selectedTile)) {
-        state.players[0].cash += mortgageValue(selectedTile);
-        state.mortgaged[selectedTile] = true;
-        log(`You mortgaged ${TILES[selectedTile].name}`);
+      const ok = await showChoiceModal(
+        `Build on ${target.t.name}?`,
+        `<p style="font-size:0.86rem;color:#cbd5e1;">Cost: <strong>$${target.t.house}</strong> · Level: ${state.houses[target.i] || 0}/5 · Cash: $${state.players[0].cash}</p>`,
+        [{ label: 'Cancel', value: false }, { label: 'Build', value: true, className: 'primary' }]
+      );
+      if (ok && state.players[0].cash >= target.t.house) {
+        state.players[0].cash -= target.t.house;
+        state.houses[target.i] = (state.houses[target.i] || 0) + 1;
+        log(`You built on ${target.t.name}`);
+        render();
       }
-      render();
+    };
+
+    document.getElementById('sellHouseBtn').onclick = async () => {
+      const opts = getSellableProps(0);
+      if (!opts.length) return;
+      const target = opts.find((x) => x.i === selectedTile) || opts[0];
+      const refund = houseRefund(target.i);
+      const ok = await showChoiceModal(
+        `Sell house on ${target.t.name}?`,
+        `<p style="font-size:0.86rem;color:#cbd5e1;">Refund: <strong>+$${refund}</strong> · Level: ${state.houses[target.i] || 0}/5</p>`,
+        [{ label: 'Cancel', value: false }, { label: 'Sell', value: true, className: 'danger' }]
+      );
+      if (ok && (state.houses[target.i] || 0) > 0) {
+        state.houses[target.i] -= 1;
+        state.players[0].cash += refund;
+        log(`You sold house on ${target.t.name}`);
+        render();
+      }
+    };
+
+    document.getElementById('mortgageBtn').onclick = async () => {
+      const idx = selectedTile;
+      if (canUnmortgageTile(0, idx)) {
+        const cost = unmortgageCost(idx);
+        const ok = await showChoiceModal(
+          `Lift mortgage on ${TILES[idx].name}?`,
+          `<p style="font-size:0.86rem;color:#cbd5e1;">Pay <strong>$${cost}</strong> to restore rent & building.</p>`,
+          [{ label: 'Cancel', value: false }, { label: 'Lift', value: true, className: 'primary' }]
+        );
+        if (ok) { state.players[0].cash -= cost; delete state.mortgaged[idx]; log(`You lifted ${TILES[idx].name}`); render(); }
+      } else if (canMortgageTile(0, idx)) {
+        const val = mortgageValue(idx);
+        const ok = await showChoiceModal(
+          `Mortgage ${TILES[idx].name}?`,
+          `<p style="font-size:0.86rem;color:#cbd5e1;">Receive <strong>+$${val}</strong>. Rent becomes $0 while mortgaged.</p>`,
+          [{ label: 'Cancel', value: false }, { label: 'Mortgage', value: true, className: 'warn' }]
+        );
+        if (ok) { state.players[0].cash += val; state.mortgaged[idx] = true; log(`You mortgaged ${TILES[idx].name}`); render(); }
+      }
     };
 
     document.getElementById('tradeBtn').onclick = () => {
@@ -835,6 +907,7 @@
       cancel.textContent = 'Close';
       cancel.onclick = () => { backdrop.classList.remove('open'); modalOpen = false; };
       const send = document.createElement('button');
+      send.className = 'primary';
       send.textContent = 'Send';
       send.onclick = () => {
         const pid = Number(document.getElementById('tPartner').value);
