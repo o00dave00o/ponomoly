@@ -39,6 +39,7 @@
       gap: 6px;
       padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
     }
+    .right-rail { display: contents; }
     header {
       display: flex;
       justify-content: space-between;
@@ -48,6 +49,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 8px;
+      flex-shrink: 0;
     }
     header h1 { margin: 0; font-size: 0.92rem; white-space: nowrap; }
     .header-actions { display: flex; gap: 4px; flex-wrap: nowrap; }
@@ -73,6 +75,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
+      flex-shrink: 0;
     }
     .p-chip {
       background: var(--panel);
@@ -93,6 +96,8 @@
       flex-wrap: wrap;
       gap: 3px;
       margin-top: 4px;
+      max-height: 36px;
+      overflow: hidden;
     }
     .p-group-pill {
       display: inline-flex;
@@ -118,6 +123,7 @@
       flex-direction: column;
       gap: 6px;
       min-height: 0;
+      flex-shrink: 0;
     }
     .side-inspector-head {
       display: flex;
@@ -133,6 +139,9 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
     .si-card {
       background: #0f172a;
@@ -158,7 +167,14 @@
     .si-name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .si-cash { color: #7dd3fc; white-space: nowrap; }
     .si-meta { font-size: 0.65rem; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
-    .si-props { display: flex; flex-wrap: wrap; gap: 3px; min-height: 16px; }
+    .si-props {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      min-height: 16px;
+      max-height: 44px;
+      overflow-y: auto;
+    }
     .si-chip {
       font-size: 0.6rem;
       padding: 1px 4px;
@@ -245,7 +261,7 @@
     .inspector-bar {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       padding: 6px 10px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; font-size: 0.74rem; cursor: pointer;
+      gap: 8px; font-size: 0.74rem; cursor: pointer; position: relative; z-index: 2; flex-shrink: 0;
     }
     .inspector-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .swatch { width: 10px; height: 22px; border-radius: 3px; flex: none; background: #64748b; }
@@ -253,7 +269,14 @@
     .inspector-sub { color: var(--muted); font-size: 0.66rem; }
     .inspector-rent { text-align: right; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
 
-    .actions-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .actions-dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
     .actions-dock button { padding: 7px 4px; font-size: 0.7rem; }
 
     .log-panel {
@@ -291,48 +314,56 @@
     }
     .log-list li:first-child { color: #f8fafc; font-weight: 600; }
 
-    /* Shared Landscape / Desktop Rules */
+    /* Shared Landscape / Desktop Rules: right rail uses a clean vertical flex stack */
     .app.landscape {
       max-width: 1420px;
       grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+      grid-template-rows: minmax(0, 1fr);
       gap: 10px;
       padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
     }
-    .app.landscape .board-wrap { grid-column: 1; grid-row: 1 / -1; }
+    .app.landscape .board-wrap { grid-column: 1; grid-row: 1; }
     .app.landscape .board { width: min(100cqi, 100cqb); max-width: none; }
-    .app.landscape header,
-    .app.landscape .players-strip,
-    .app.landscape .side-inspector,
-    .app.landscape .inspector-bar,
-    .app.landscape .actions-dock,
-    .app.landscape .log-panel { grid-column: 2; }
+    .app.landscape .right-rail {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
     .app.landscape .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .app.landscape .p-groups { display: flex; }
     .app.landscape .side-inspector { display: flex; }
     .app.landscape .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
+    .app.landscape .log-panel { flex: 1 1 auto; min-height: 0; }
     .app.landscape .log-list { font-size: 0.78rem; gap: 4px; }
 
     @media (orientation: landscape) and (min-width: 700px) {
       .app:not(.portrait) {
         max-width: 1420px;
         grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        grid-template-rows: minmax(0, 1fr);
         gap: 10px;
         padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
       }
-      .app:not(.portrait) .board-wrap { grid-column: 1; grid-row: 1 / -1; }
+      .app:not(.portrait) .board-wrap { grid-column: 1; grid-row: 1; }
       .app:not(.portrait) .board { width: min(100cqi, 100cqb); max-width: none; }
-      .app:not(.portrait) header,
-      .app:not(.portrait) .players-strip,
-      .app:not(.portrait) .side-inspector,
-      .app:not(.portrait) .inspector-bar,
-      .app:not(.portrait) .actions-dock,
-      .app:not(.portrait) .log-panel { grid-column: 2; }
+      .app:not(.portrait) .right-rail {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        overflow: hidden;
+      }
       .app:not(.portrait) .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
       .app:not(.portrait) .p-groups { display: flex; }
       .app:not(.portrait) .side-inspector { display: flex; }
       .app:not(.portrait) .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
+      .app:not(.portrait) .log-panel { flex: 1 1 auto; min-height: 0; }
       .app:not(.portrait) .log-list { font-size: 0.78rem; gap: 4px; }
     }
 
@@ -362,57 +393,59 @@
 </head>
 <body>
   <div class="app" id="appRoot">
-    <header>
-      <h1>Ponomoly</h1>
-      <div class="header-actions">
-        <button id="installBtn" class="accent" style="display:none;">Install</button>
-        <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait">View: Auto</button>
-        <button id="holdBtn" class="warn">Hold: ON</button>
-        <button id="turboBtn">1.0x</button>
-        <button id="soundBtn">SFX</button>
-        <button id="resetBtn">Reset</button>
-      </div>
-    </header>
-
-    <section class="players-strip" id="playersStrip"></section>
-
-    <section class="side-inspector" aria-label="Player and property inspector">
-      <div class="side-inspector-head">
-        <span>Portfolio &amp; Sets</span>
-        <span id="portfolioSummary">0/28 owned</span>
-      </div>
-      <div class="side-inspector-grid" id="sideInspectorGrid"></div>
-    </section>
-
     <div class="board-wrap">
       <div class="board" id="board"></div>
     </div>
 
-    <div class="inspector-bar" id="inspectorBar" title="Tap for full rent table">
-      <div class="inspector-left">
-        <div class="swatch" id="inspectorSwatch"></div>
-        <div style="min-width:0;">
-          <div class="inspector-title" id="inspectorTitle">Pine St</div>
-          <div class="inspector-sub" id="inspectorSub">Unowned · Tap for rent table</div>
+    <div class="right-rail">
+      <header>
+        <h1>Ponomoly</h1>
+        <div class="header-actions">
+          <button id="installBtn" class="accent" style="display:none;">Install</button>
+          <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait">View: Auto</button>
+          <button id="holdBtn" class="warn">Hold: ON</button>
+          <button id="turboBtn">1.0x</button>
+          <button id="soundBtn">SFX</button>
+          <button id="resetBtn">Reset</button>
         </div>
-      </div>
-      <div class="inspector-rent" id="inspectorRent">$4</div>
-    </div>
+      </header>
 
-    <div class="actions-dock">
-      <button id="buildBtn">Build</button>
-      <button id="sellHouseBtn" class="danger">Sell</button>
-      <button id="mortgageBtn" class="warn">Mortgage</button>
-      <button id="tradeBtn">Trade</button>
-    </div>
+      <section class="players-strip" id="playersStrip"></section>
 
-    <section class="log-panel" aria-label="Event log">
-      <div class="log-header">
-        <span>Event Log</span>
-        <span id="logCount">0</span>
+      <section class="side-inspector" aria-label="Player and property inspector">
+        <div class="side-inspector-head">
+          <span>Portfolio &amp; Sets</span>
+          <span id="portfolioSummary">0/28 owned</span>
+        </div>
+        <div class="side-inspector-grid" id="sideInspectorGrid"></div>
+      </section>
+
+      <div class="inspector-bar" id="inspectorBar" title="Tap for full rent table">
+        <div class="inspector-left">
+          <div class="swatch" id="inspectorSwatch"></div>
+          <div style="min-width:0;">
+            <div class="inspector-title" id="inspectorTitle">Pine St</div>
+            <div class="inspector-sub" id="inspectorSub">Unowned · Tap for rent table</div>
+          </div>
+        </div>
+        <div class="inspector-rent" id="inspectorRent">$4</div>
       </div>
-      <ul class="log-list" id="logList"></ul>
-    </section>
+
+      <div class="actions-dock">
+        <button id="buildBtn">Build</button>
+        <button id="sellHouseBtn" class="danger">Sell</button>
+        <button id="mortgageBtn" class="warn">Mortgage</button>
+        <button id="tradeBtn">Trade</button>
+      </div>
+
+      <section class="log-panel" aria-label="Event log">
+        <div class="log-header">
+          <span>Event Log</span>
+          <span id="logCount">0</span>
+        </div>
+        <ul class="log-list" id="logList"></ul>
+      </section>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="modalBackdrop">
