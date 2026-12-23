@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Capital Grid — Turbo PWA</title>
+  <title>Ponomoly — Turbo PWA</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -28,6 +28,8 @@
       color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
     }
+
+    /* Default: Portrait / Phone */
     .app {
       height: 100dvh;
       max-width: 460px;
@@ -80,16 +82,104 @@
       font-size: 0.65rem;
       line-height: 1.2;
       overflow: hidden;
+      cursor: pointer;
     }
     .p-chip.active { border-color: #38bdf8; box-shadow: inset 0 0 0 1px #38bdf8; }
     .p-chip.bankrupt { opacity: 0.4; text-decoration: line-through; }
     .p-top { display: flex; align-items: center; gap: 4px; font-weight: 700; }
     .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+    .p-groups {
+      display: none;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 4px;
+    }
+    .p-group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      font-size: 0.62rem;
+      color: #e2e8f0;
+    }
+    .p-group-pill.full { border-color: #22c55e; color: #86efac; }
+    .p-group-swatch { width: 6px; height: 6px; border-radius: 1px; flex: none; }
 
-    .board-wrap { display: flex; justify-content: center; align-items: center; min-height: 0; }
+    /* Compact side-by-side player/property inspector (shown in landscape/desktop) */
+    .side-inspector {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+    }
+    .side-inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .side-inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .si-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .si-card.active { border-color: #38bdf8; }
+    .si-card.bankrupt { opacity: 0.45; }
+    .si-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .si-name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .si-cash { color: #7dd3fc; white-space: nowrap; }
+    .si-meta { font-size: 0.65rem; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
+    .si-props { display: flex; flex-wrap: wrap; gap: 3px; min-height: 16px; }
+    .si-chip {
+      font-size: 0.6rem;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #1e293b;
+      border-left: 3px solid #64748b;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .si-chip.mort { opacity: 0.6; text-decoration: line-through; }
+
+    .board-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      min-width: 0;
+      container-type: size;
+    }
     .board {
-      width: min(94vw, 412px);
-      max-height: 100%;
+      width: min(94vw, 412px, 100cqi, 100cqb);
       aspect-ratio: 1 / 1;
       display: grid;
       grid-template-columns: 1.25fr repeat(9, 1fr) 1.25fr;
@@ -108,7 +198,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 1px;
-      font-size: 0.4rem;
+      font-size: clamp(0.4rem, 1.15cqi, 0.72rem);
       line-height: 1;
       overflow: hidden;
       background: #f8fafc;
@@ -116,19 +206,19 @@
     }
     .tile.mortgaged { background: #cbd5e1; opacity: 0.85; }
     .tile.selected { outline: 2px solid #f59e0b; z-index: 3; }
-    .tile.corner { font-size: 0.48rem; font-weight: 800; text-align: center; justify-content: center; align-items: center; background: #dbeafe; }
+    .tile.corner { font-size: clamp(0.48rem, 1.35cqi, 0.85rem); font-weight: 800; text-align: center; justify-content: center; align-items: center; background: #dbeafe; }
     .bar { height: 20%; min-height: 4px; width: 100%; }
     .tile-name { font-weight: 700; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tile-price { text-align: center; color: #334155; font-size: 0.38rem; }
+    .tile-price { text-align: center; color: #334155; font-size: clamp(0.38rem, 1cqi, 0.65rem); }
     .houses { display: flex; gap: 1px; justify-content: center; position: absolute; top: 0; left: 0; right: 0; }
-    .house { width: 3px; height: 3px; background: #16a34a; border-radius: 1px; }
-    .house.hotel { width: 8px; background: #dc2626; }
+    .house { width: clamp(3px, 0.9cqi, 7px); height: clamp(3px, 0.9cqi, 7px); background: #16a34a; border-radius: 1px; }
+    .house.hotel { width: clamp(8px, 2.2cqi, 16px); background: #dc2626; }
     .mortgage-tag {
       position: absolute; top: 1px; right: 1px; background: #0f172a; color: #fbbf24;
-      font-size: 0.36rem; font-weight: 800; padding: 0 2px; border-radius: 2px;
+      font-size: clamp(0.36rem, 0.95cqi, 0.62rem); font-weight: 800; padding: 0 2px; border-radius: 2px;
     }
     .owner-dot {
-      position: absolute; bottom: 1px; right: 1px; width: 5px; height: 5px;
+      position: absolute; bottom: 1px; right: 1px; width: clamp(5px, 1.3cqi, 9px); height: clamp(5px, 1.3cqi, 9px);
       border-radius: 50%; border: 0.5px solid #0f172a;
     }
     .tokens {
@@ -136,8 +226,8 @@
       align-content: flex-end; padding: 1px; pointer-events: none;
     }
     .token {
-      width: 9px; height: 9px; border-radius: 50%; color: #fff; font-size: 0.38rem;
-      font-weight: 800; display: grid; place-items: center; border: 1px solid #0f172a;
+      width: clamp(9px, 2.5cqi, 18px); height: clamp(9px, 2.5cqi, 18px); border-radius: 50%; color: #fff;
+      font-size: clamp(0.38rem, 1.1cqi, 0.72rem); font-weight: 800; display: grid; place-items: center; border: 1px solid #0f172a;
     }
     .center-panel {
       grid-column: 2 / 11; grid-row: 2 / 11; background: #e2e8f0;
@@ -146,11 +236,11 @@
     }
     .dice-row { display: flex; gap: 8px; align-items: center; }
     .die {
-      width: 34px; height: 34px; background: #fff; color: #0f172a; border-radius: 6px;
-      border: 2px solid #0f172a; display: grid; place-items: center; font-size: 1rem; font-weight: 900;
+      width: clamp(34px, 7cqi, 56px); height: clamp(34px, 7cqi, 56px); background: #fff; color: #0f172a; border-radius: 6px;
+      border: 2px solid #0f172a; display: grid; place-items: center; font-size: clamp(1rem, 3.2cqi, 1.75rem); font-weight: 900;
     }
-    .status-text { font-size: 0.76rem; font-weight: 700; color: #0f172a; }
-    .ticker { font-size: 0.66rem; color: #334155; max-height: 2.4em; overflow: hidden; }
+    .status-text { font-size: clamp(0.76rem, 2.2cqi, 1.1rem); font-weight: 700; color: #0f172a; }
+    .ticker { font-size: clamp(0.66rem, 1.8cqi, 0.92rem); color: #334155; max-height: 2.4em; overflow: hidden; }
 
     .inspector-bar {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
@@ -201,6 +291,51 @@
     }
     .log-list li:first-child { color: #f8fafc; font-weight: 600; }
 
+    /* Shared Landscape / Desktop Rules */
+    .app.landscape {
+      max-width: 1420px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+    }
+    .app.landscape .board-wrap { grid-column: 1; grid-row: 1 / -1; }
+    .app.landscape .board { width: min(100cqi, 100cqb); max-width: none; }
+    .app.landscape header,
+    .app.landscape .players-strip,
+    .app.landscape .side-inspector,
+    .app.landscape .inspector-bar,
+    .app.landscape .actions-dock,
+    .app.landscape .log-panel { grid-column: 2; }
+    .app.landscape .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .app.landscape .p-groups { display: flex; }
+    .app.landscape .side-inspector { display: flex; }
+    .app.landscape .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
+    .app.landscape .log-list { font-size: 0.78rem; gap: 4px; }
+
+    @media (orientation: landscape) and (min-width: 700px) {
+      .app:not(.portrait) {
+        max-width: 1420px;
+        grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        gap: 10px;
+        padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+      }
+      .app:not(.portrait) .board-wrap { grid-column: 1; grid-row: 1 / -1; }
+      .app:not(.portrait) .board { width: min(100cqi, 100cqb); max-width: none; }
+      .app:not(.portrait) header,
+      .app:not(.portrait) .players-strip,
+      .app:not(.portrait) .side-inspector,
+      .app:not(.portrait) .inspector-bar,
+      .app:not(.portrait) .actions-dock,
+      .app:not(.portrait) .log-panel { grid-column: 2; }
+      .app:not(.portrait) .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .app:not(.portrait) .p-groups { display: flex; }
+      .app:not(.portrait) .side-inspector { display: flex; }
+      .app:not(.portrait) .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
+      .app:not(.portrait) .log-list { font-size: 0.78rem; gap: 4px; }
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
       display: none; place-items: center; padding: 14px; z-index: 50;
@@ -226,11 +361,12 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot">
     <header>
-      <h1>Capital Grid</h1>
+      <h1>Ponomoly</h1>
       <div class="header-actions">
         <button id="installBtn" class="accent" style="display:none;">Install</button>
+        <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait">View: Auto</button>
         <button id="holdBtn" class="warn">Hold: ON</button>
         <button id="turboBtn">1.0x</button>
         <button id="soundBtn">SFX</button>
@@ -239,6 +375,14 @@
     </header>
 
     <section class="players-strip" id="playersStrip"></section>
+
+    <section class="side-inspector" aria-label="Player and property inspector">
+      <div class="side-inspector-head">
+        <span>Portfolio &amp; Sets</span>
+        <span id="portfolioSummary">0/28 owned</span>
+      </div>
+      <div class="side-inspector-grid" id="sideInspectorGrid"></div>
+    </section>
 
     <div class="board-wrap">
       <div class="board" id="board"></div>
@@ -284,6 +428,7 @@
       brown: '#7c2d12', lblue: '#38bdf8', pink: '#db2777', orange: '#ea580c',
       red: '#dc2626', yellow: '#eab308', green: '#16a34a', dblue: '#1d4ed8'
     };
+    const GROUP_ORDER = ['brown', 'lblue', 'pink', 'orange', 'red', 'yellow', 'green', 'dblue'];
 
     const TILES = [
       { name: 'GO', type: 'go' },
@@ -338,8 +483,13 @@
     ];
 
     const PROP_MULTS = [1, 4, 10, 22, 30, 42];
-    const STORAGE_KEY = 'capital_grid_turbo_v3';
+    const STORAGE_KEY = 'ponomoly_turbo_v3';
+    const LAYOUT_KEY = 'ponomoly_layout_v1';
+    const LAYOUT_MODES = ['auto', 'landscape', 'portrait'];
     const SPEEDS = [1, 2, 4];
+
+    let layoutMode = localStorage.getItem(LAYOUT_KEY) || 'auto';
+    if (!LAYOUT_MODES.includes(layoutMode)) layoutMode = 'auto';
     let speedIdx = 0;
     let holdOnYourTurn = true;
     let waitingForPlayerGo = false;
@@ -351,6 +501,16 @@
     let rolling = false;
     let modalOpen = false;
     let deferredInstall = null;
+
+    function applyLayoutMode() {
+      const app = document.getElementById('appRoot');
+      app.classList.remove('portrait', 'landscape');
+      if (layoutMode === 'portrait') app.classList.add('portrait');
+      if (layoutMode === 'landscape') app.classList.add('landscape');
+      const label = layoutMode === 'auto' ? 'Auto' : layoutMode === 'landscape' ? 'Land' : 'Port';
+      document.getElementById('layoutBtn').textContent = `View: ${label}`;
+      try { localStorage.setItem(LAYOUT_KEY, layoutMode); } catch {}
+    }
 
     function clearLoop() {
       if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
@@ -382,12 +542,10 @@
       const buildReserve = Math.floor(120 + Math.random() * 300);
       const tradeFairness = +(0.9 + Math.random() * 0.25).toFixed(2);
       const tradeChance = +(0.2 + Math.random() * 0.35).toFixed(2);
-
       let style = 'balanced';
       if (buyReserve < 150) style = 'aggressive';
       else if (buyReserve > 290) style = 'cautious';
       else if (tradeChance > 0.42) style = 'trader';
-
       return { style, buyReserve, buildReserve, tradeFairness, tradeChance };
     }
 
@@ -554,15 +712,61 @@
       showChoiceModal(`${tile.name} (#${idx})`, rowsHtml, [{ label: 'Close', value: true }]);
     }
 
+    function getPlayerGroupBadges(playerId) {
+      return GROUP_ORDER.map((g) => {
+        const tiles = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.group === g);
+        const owned = tiles.filter((x) => state.owners[x.i] === playerId).length;
+        if (!owned) return '';
+        const full = tiles.every((x) => state.owners[x.i] === playerId);
+        return `<span class="p-group-pill ${full ? 'full' : ''}" title="${g} (${owned}/${tiles.length})"><span class="p-group-swatch" style="background:${COLORS[g]}"></span>${owned}/${tiles.length}</span>`;
+      }).filter(Boolean).join('');
+    }
+
     function renderPlayers() {
       const strip = document.getElementById('playersStrip');
       strip.innerHTML = state.players.map((p, i) => `
-        <div class="p-chip ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
+        <div class="p-chip ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}" onclick="selectedTile=${p.pos};render();">
           <div class="p-top"><span class="dot" style="background:${p.color}"></span>${p.name}</div>
           <div>$${p.cash}${p.jail ? ' · J' : ''}</div>
           ${p.isCPU ? `<div style="color:#94a3b8;font-size:0.56rem;">${p.style}</div>` : ''}
+          <div class="p-groups">${getPlayerGroupBadges(p.id) || '<span style="color:#64748b;font-size:0.6rem;">No sets</span>'}</div>
         </div>
       `).join('');
+    }
+
+    function renderSideInspector() {
+      const totalPurchasable = TILES.filter((t) => t.price).length;
+      const totalOwned = Object.keys(state.owners).length;
+      document.getElementById('portfolioSummary').textContent = `${totalOwned}/${totalPurchasable} owned`;
+
+      const grid = document.getElementById('sideInspectorGrid');
+      grid.innerHTML = state.players.map((p, i) => {
+        const ownedIdxs = Object.keys(state.owners)
+          .map(Number)
+          .filter((idx) => Number(state.owners[idx]) === p.id);
+        const propChips = ownedIdxs.map((idx) => {
+          const t = TILES[idx];
+          const mort = !!state.mortgaged[idx];
+          const h = state.houses[idx] || 0;
+          const border = t.group ? COLORS[t.group] : '#64748b';
+          const hTag = h === 5 ? ' H' : h > 0 ? ` ${h}h` : '';
+          return `<span class="si-chip ${mort ? 'mort' : ''}" style="border-left-color:${border}" onclick="event.stopPropagation();selectedTile=${idx};render();">${t.name}${hTag}</span>`;
+        }).join('');
+
+        return `
+          <div class="si-card ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}" onclick="selectedTile=${p.pos};render();">
+            <div class="si-top">
+              <span class="si-name"><span class="dot" style="background:${p.color}"></span>${p.name}</span>
+              <span class="si-cash">$${p.cash}</span>
+            </div>
+            <div class="si-meta">
+              <span>${TILES[p.pos].name}${p.jail ? ' · Jail' : ''}</span>
+              <span>${ownedIdxs.length} props</span>
+            </div>
+            <div class="si-props">${propChips || '<span style="color:#64748b;font-size:0.62rem;">No properties</span>'}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderBoard() {
@@ -694,6 +898,7 @@
 
     function render() {
       renderPlayers();
+      renderSideInspector();
       renderBoard();
       renderInspectorBar();
       renderDock();
@@ -751,7 +956,6 @@
 
     async function cpuTryTrade(p) {
       if (Math.random() > (p.tradeChance ?? 0.3)) return;
-
       const groups = [...new Set(TILES.map((t) => t.group).filter(Boolean))];
       for (const group of groups) {
         const groupIdxs = TILES.map((t, i) => (t.group === group ? i : -1)).filter((i) => i >= 0);
@@ -921,6 +1125,10 @@
       }
     }
 
+    document.getElementById('layoutBtn').onclick = () => {
+      layoutMode = LAYOUT_MODES[(LAYOUT_MODES.indexOf(layoutMode) + 1) % LAYOUT_MODES.length];
+      applyLayoutMode();
+    };
     document.getElementById('inspectorBar').onclick = openRentModal;
 
     document.getElementById('buildBtn').onclick = async () => {
@@ -1089,6 +1297,7 @@
     } catch {
       state = freshState();
     }
+    applyLayoutMode();
     render();
     scheduleLoop(800);
   </script>

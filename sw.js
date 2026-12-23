@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'v3'; // bump on each release (or automate in CI)
-const CACHE_NAME = `capital-grid-pwa-${CACHE_VERSION}`;
+const CACHE_VERSION = 'v5';
+const CACHE_NAME = `ponomoly-pwa-${CACHE_VERSION}`;
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -14,7 +14,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k.startsWith('capital-grid-pwa-') && k !== CACHE_NAME)
+          .filter((k) => (k.startsWith('ponomoly-pwa-') || k.startsWith('capital-grid-pwa-')) && k !== CACHE_NAME)
           .map((k) => caches.delete(k))
       )
     ).then(() => self.clients.claim())
