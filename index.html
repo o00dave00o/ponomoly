@@ -39,7 +39,6 @@
       gap: 6px;
       padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
     }
-    .right-rail { display: contents; }
     header {
       display: flex;
       justify-content: space-between;
@@ -49,7 +48,6 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 8px;
-      flex-shrink: 0;
     }
     header h1 { margin: 0; font-size: 0.92rem; white-space: nowrap; }
     .header-actions { display: flex; gap: 4px; flex-wrap: nowrap; }
@@ -75,7 +73,6 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      flex-shrink: 0;
     }
     .p-chip {
       background: var(--panel);
@@ -96,8 +93,6 @@
       flex-wrap: wrap;
       gap: 3px;
       margin-top: 4px;
-      max-height: 36px;
-      overflow: hidden;
     }
     .p-group-pill {
       display: inline-flex;
@@ -123,7 +118,6 @@
       flex-direction: column;
       gap: 6px;
       min-height: 0;
-      flex-shrink: 0;
     }
     .side-inspector-head {
       display: flex;
@@ -139,9 +133,6 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
-      max-height: 230px;
-      overflow-y: auto;
-      padding-right: 2px;
     }
     .si-card {
       background: #0f172a;
@@ -167,14 +158,7 @@
     .si-name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .si-cash { color: #7dd3fc; white-space: nowrap; }
     .si-meta { font-size: 0.65rem; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
-    .si-props {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 3px;
-      min-height: 16px;
-      max-height: 44px;
-      overflow-y: auto;
-    }
+    .si-props { display: flex; flex-wrap: wrap; gap: 3px; min-height: 16px; }
     .si-chip {
       font-size: 0.6rem;
       padding: 1px 4px;
@@ -261,7 +245,7 @@
     .inspector-bar {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       padding: 6px 10px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; font-size: 0.74rem; cursor: pointer; position: relative; z-index: 2; flex-shrink: 0;
+      gap: 8px; font-size: 0.74rem; cursor: pointer;
     }
     .inspector-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .swatch { width: 10px; height: 22px; border-radius: 3px; flex: none; background: #64748b; }
@@ -269,14 +253,7 @@
     .inspector-sub { color: var(--muted); font-size: 0.66rem; }
     .inspector-rent { text-align: right; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
 
-    .actions-dock {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      position: relative;
-      z-index: 2;
-      flex-shrink: 0;
-    }
+    .actions-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .actions-dock button { padding: 7px 4px; font-size: 0.7rem; }
 
     .log-panel {
@@ -314,56 +291,48 @@
     }
     .log-list li:first-child { color: #f8fafc; font-weight: 600; }
 
-    /* Shared Landscape / Desktop Rules: right rail uses a clean vertical flex stack */
+    /* Shared Landscape / Desktop Rules */
     .app.landscape {
       max-width: 1420px;
       grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-      grid-template-rows: minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
       gap: 10px;
       padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
     }
-    .app.landscape .board-wrap { grid-column: 1; grid-row: 1; }
+    .app.landscape .board-wrap { grid-column: 1; grid-row: 1 / -1; }
     .app.landscape .board { width: min(100cqi, 100cqb); max-width: none; }
-    .app.landscape .right-rail {
-      grid-column: 2;
-      grid-row: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
-      overflow: hidden;
-    }
+    .app.landscape header,
+    .app.landscape .players-strip,
+    .app.landscape .side-inspector,
+    .app.landscape .inspector-bar,
+    .app.landscape .actions-dock,
+    .app.landscape .log-panel { grid-column: 2; }
     .app.landscape .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .app.landscape .p-groups { display: flex; }
     .app.landscape .side-inspector { display: flex; }
     .app.landscape .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
-    .app.landscape .log-panel { flex: 1 1 auto; min-height: 0; }
     .app.landscape .log-list { font-size: 0.78rem; gap: 4px; }
 
     @media (orientation: landscape) and (min-width: 700px) {
       .app:not(.portrait) {
         max-width: 1420px;
         grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-        grid-template-rows: minmax(0, 1fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
         gap: 10px;
         padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
       }
-      .app:not(.portrait) .board-wrap { grid-column: 1; grid-row: 1; }
+      .app:not(.portrait) .board-wrap { grid-column: 1; grid-row: 1 / -1; }
       .app:not(.portrait) .board { width: min(100cqi, 100cqb); max-width: none; }
-      .app:not(.portrait) .right-rail {
-        grid-column: 2;
-        grid-row: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-height: 0;
-        overflow: hidden;
-      }
+      .app:not(.portrait) header,
+      .app:not(.portrait) .players-strip,
+      .app:not(.portrait) .side-inspector,
+      .app:not(.portrait) .inspector-bar,
+      .app:not(.portrait) .actions-dock,
+      .app:not(.portrait) .log-panel { grid-column: 2; }
       .app:not(.portrait) .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
       .app:not(.portrait) .p-groups { display: flex; }
       .app:not(.portrait) .side-inspector { display: flex; }
       .app:not(.portrait) .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
-      .app:not(.portrait) .log-panel { flex: 1 1 auto; min-height: 0; }
       .app:not(.portrait) .log-list { font-size: 0.78rem; gap: 4px; }
     }
 
@@ -393,59 +362,57 @@
 </head>
 <body>
   <div class="app" id="appRoot">
+    <header>
+      <h1>Ponomoly</h1>
+      <div class="header-actions">
+        <button id="installBtn" class="accent" style="display:none;">Install</button>
+        <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait">View: Auto</button>
+        <button id="holdBtn" class="warn">Hold: ON</button>
+        <button id="turboBtn">1.0x</button>
+        <button id="soundBtn">SFX</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </header>
+
+    <section class="players-strip" id="playersStrip"></section>
+
+    <section class="side-inspector" aria-label="Player and property inspector">
+      <div class="side-inspector-head">
+        <span>Portfolio &amp; Sets</span>
+        <span id="portfolioSummary">0/28 owned</span>
+      </div>
+      <div class="side-inspector-grid" id="sideInspectorGrid"></div>
+    </section>
+
     <div class="board-wrap">
       <div class="board" id="board"></div>
     </div>
 
-    <div class="right-rail">
-      <header>
-        <h1>Ponomoly</h1>
-        <div class="header-actions">
-          <button id="installBtn" class="accent" style="display:none;">Install</button>
-          <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait">View: Auto</button>
-          <button id="holdBtn" class="warn">Hold: ON</button>
-          <button id="turboBtn">1.0x</button>
-          <button id="soundBtn">SFX</button>
-          <button id="resetBtn">Reset</button>
+    <div class="inspector-bar" id="inspectorBar" title="Tap for full rent table">
+      <div class="inspector-left">
+        <div class="swatch" id="inspectorSwatch"></div>
+        <div style="min-width:0;">
+          <div class="inspector-title" id="inspectorTitle">Pine St</div>
+          <div class="inspector-sub" id="inspectorSub">Unowned · Tap for rent table</div>
         </div>
-      </header>
-
-      <section class="players-strip" id="playersStrip"></section>
-
-      <section class="side-inspector" aria-label="Player and property inspector">
-        <div class="side-inspector-head">
-          <span>Portfolio &amp; Sets</span>
-          <span id="portfolioSummary">0/28 owned</span>
-        </div>
-        <div class="side-inspector-grid" id="sideInspectorGrid"></div>
-      </section>
-
-      <div class="inspector-bar" id="inspectorBar" title="Tap for full rent table">
-        <div class="inspector-left">
-          <div class="swatch" id="inspectorSwatch"></div>
-          <div style="min-width:0;">
-            <div class="inspector-title" id="inspectorTitle">Pine St</div>
-            <div class="inspector-sub" id="inspectorSub">Unowned · Tap for rent table</div>
-          </div>
-        </div>
-        <div class="inspector-rent" id="inspectorRent">$4</div>
       </div>
-
-      <div class="actions-dock">
-        <button id="buildBtn">Build</button>
-        <button id="sellHouseBtn" class="danger">Sell</button>
-        <button id="mortgageBtn" class="warn">Mortgage</button>
-        <button id="tradeBtn">Trade</button>
-      </div>
-
-      <section class="log-panel" aria-label="Event log">
-        <div class="log-header">
-          <span>Event Log</span>
-          <span id="logCount">0</span>
-        </div>
-        <ul class="log-list" id="logList"></ul>
-      </section>
+      <div class="inspector-rent" id="inspectorRent">₩4</div>
     </div>
+
+    <div class="actions-dock">
+      <button id="buildBtn">Build</button>
+      <button id="sellHouseBtn" class="danger">Sell</button>
+      <button id="mortgageBtn" class="warn">Mortgage</button>
+      <button id="tradeBtn">Trade</button>
+    </div>
+
+    <section class="log-panel" aria-label="Event log">
+      <div class="log-header">
+        <span>Event Log</span>
+        <span id="logCount">0</span>
+      </div>
+      <ul class="log-list" id="logList"></ul>
+    </section>
   </div>
 
   <div class="modal-backdrop" id="modalBackdrop">
@@ -462,6 +429,9 @@
       red: '#dc2626', yellow: '#eab308', green: '#16a34a', dblue: '#1d4ed8'
     };
     const GROUP_ORDER = ['brown', 'lblue', 'pink', 'orange', 'red', 'yellow', 'green', 'dblue'];
+    const CURRENCY = '₩';
+    const BANK_HOUSES = 32;
+    const BANK_HOTELS = 12;
 
     const TILES = [
       { name: 'GO', type: 'go' },
@@ -506,20 +476,31 @@
       { name: 'Summit Pk', type: 'prop', group: 'dblue', price: 400, rent: 50, house: 200 }
     ];
 
-    const CARDS = [
-      { text: 'Bank error — +$150', money: 150 },
-      { text: 'Advance to GO — +$200', moveTo: 0, goBonus: 200 },
-      { text: 'School fees — -$75', money: -75 },
-      { text: 'Go to Jail', jail: true },
-      { text: 'Dividends — +$100', money: 100 },
-      { text: 'Speeding fine — -$50', money: -50 }
+    const BASE_CARDS = [
+      { text: 'Bank error — +₩150', money: 150 },
+      { text: 'Advance to GO — collect ₩200', moveTo: 0, collectGo: true },
+      { text: 'School fees — -₩75', money: -75 },
+      { text: 'Go to Jail — do not pass GO', jail: true },
+      { text: 'Dividends — +₩100', money: 100 },
+      { text: 'Speeding fine — -₩50', money: -50 },
+      { text: 'Get Out of Jail Free', gojf: true }
     ];
 
     const PROP_MULTS = [1, 4, 10, 22, 30, 42];
-    const STORAGE_KEY = 'ponomoly_turbo_v3';
+    const STORAGE_KEY = 'ponomoly_official_v1';
     const LAYOUT_KEY = 'ponomoly_layout_v1';
     const LAYOUT_MODES = ['auto', 'landscape', 'portrait'];
     const SPEEDS = [1, 2, 4];
+
+    const fmt = (n) => `${CURRENCY}${n}`;
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
 
     let layoutMode = localStorage.getItem(LAYOUT_KEY) || 'auto';
     if (!LAYOUT_MODES.includes(layoutMode)) layoutMode = 'auto';
@@ -583,20 +564,28 @@
     }
 
     function freshState() {
+      const players = [
+        { id: 0, name: 'You', isCPU: false, color: '#38bdf8', cash: 1500, pos: 0, jail: 0, jailTurns: 0, doublesStreak: 0, gojf: 0, bankrupt: false, style: 'human' },
+        { id: 1, name: 'Bot', isCPU: true, color: '#f97316', cash: 1500, pos: 0, jail: 0, jailTurns: 0, doublesStreak: 0, gojf: 0, bankrupt: false, ...randomTraits() },
+        { id: 2, name: 'Vault', isCPU: true, color: '#a855f7', cash: 1500, pos: 0, jail: 0, jailTurns: 0, doublesStreak: 0, gojf: 0, bankrupt: false, ...randomTraits() },
+        { id: 3, name: 'Blitz', isCPU: true, color: '#ef4444', cash: 1500, pos: 0, jail: 0, jailTurns: 0, doublesStreak: 0, gojf: 0, bankrupt: false, ...randomTraits() }
+      ];
+      const rolls = players.map((p) => ({ p, sum: Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1 }));
+      rolls.sort((a, b) => b.sum - a.sum);
+      const starter = rolls[0].p;
       return {
-        turn: 0,
+        turn: starter.id,
         dice: [1, 1],
-        status: 'Turbo loop live',
+        status: `${starter.name} starts (rolled ${rolls[0].sum})`,
         owners: {},
         houses: {},
         mortgaged: {},
-        logs: ['Fast & loose mode started.'],
-        players: [
-          { id: 0, name: 'You', isCPU: false, color: '#38bdf8', cash: 1500, pos: 0, jail: 0, bankrupt: false, style: 'human' },
-          { id: 1, name: 'Bot', isCPU: true, color: '#f97316', cash: 1500, pos: 0, jail: 0, bankrupt: false, ...randomTraits() },
-          { id: 2, name: 'Vault', isCPU: true, color: '#a855f7', cash: 1500, pos: 0, jail: 0, bankrupt: false, ...randomTraits() },
-          { id: 3, name: 'Blitz', isCPU: true, color: '#ef4444', cash: 1500, pos: 0, jail: 0, bankrupt: false, ...randomTraits() }
-        ]
+        bankHouses: BANK_HOUSES,
+        bankHotels: BANK_HOTELS,
+        chanceDeck: shuffle(BASE_CARDS.map((_, i) => i)),
+        chestDeck: shuffle(BASE_CARDS.map((_, i) => i)),
+        logs: [`Setup: each player dealt ${fmt(1500)}. Opening roll: ${starter.name} goes first.`],
+        players
       };
     }
 
@@ -606,7 +595,7 @@
 
     function log(msg) {
       state.logs.unshift(msg);
-      state.logs = state.logs.slice(0, 40);
+      state.logs = state.logs.slice(0, 60);
     }
 
     function tileGridCoord(i) {
@@ -624,70 +613,222 @@
     const unmortgageCost = (idx) => Math.ceil(mortgageValue(idx) * 1.1);
     const houseRefund = (idx) => Math.floor((TILES[idx].house || 0) * 0.5);
 
+    function groupIndices(group) {
+      return TILES.map((t, i) => (t.group === group ? i : -1)).filter((i) => i >= 0);
+    }
+
+    function ownsMonopoly(playerId, group) {
+      const idxs = groupIndices(group);
+      return idxs.length > 0 && idxs.every((i) => Number(state.owners[i]) === playerId);
+    }
+
     function hasFullGroup(playerId, group) {
-      const groupTiles = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.group === group);
-      return groupTiles.length > 0 && groupTiles.every((x) => state.owners[x.i] === playerId && !state.mortgaged[x.i]);
+      const idxs = groupIndices(group);
+      return idxs.length > 0 && idxs.every((i) => Number(state.owners[i]) === playerId && !state.mortgaged[i]);
     }
 
     function groupHasHouses(playerId, group) {
-      return TILES.some((t, i) => t.group === group && state.owners[i] === playerId && (state.houses[i] || 0) > 0);
+      return groupIndices(group).some((i) => Number(state.owners[i]) === playerId && (state.houses[i] || 0) > 0);
+    }
+
+    function getGroupLevels(group) {
+      return groupIndices(group).map((i) => state.houses[i] || 0);
+    }
+
+    function canBuildOnTile(playerId, idx) {
+      const tile = TILES[idx];
+      if (!tile || tile.type !== 'prop' || Number(state.owners[idx]) !== playerId) return false;
+      if (!ownsMonopoly(playerId, tile.group)) return false;
+      if (groupIndices(tile.group).some((i) => state.mortgaged[i])) return false;
+      const cur = state.houses[idx] || 0;
+      if (cur >= 5) return false;
+      const levels = getGroupLevels(tile.group);
+      const minLvl = Math.min(...levels);
+      if (cur > minLvl) return false;
+      if (cur === 4) return state.bankHotels > 0;
+      return state.bankHouses > 0;
+    }
+
+    function canSellOnTile(playerId, idx) {
+      const tile = TILES[idx];
+      if (!tile || tile.type !== 'prop' || Number(state.owners[idx]) !== playerId) return false;
+      const cur = state.houses[idx] || 0;
+      if (cur <= 0) return false;
+      const levels = getGroupLevels(tile.group);
+      const maxLvl = Math.max(...levels);
+      if (cur < maxLvl) return false;
+      if (cur === 5) return state.bankHouses >= 4;
+      return true;
     }
 
     function getBuildableProps(playerId) {
-      return TILES.map((t, i) => ({ t, i })).filter(
-        (x) => x.t.type === 'prop' && state.owners[x.i] === playerId && !state.mortgaged[x.i] && hasFullGroup(playerId, x.t.group) && (state.houses[x.i] || 0) < 5
-      );
+      return TILES.map((t, i) => ({ t, i })).filter((x) => canBuildOnTile(playerId, x.i));
     }
 
     function getSellableProps(playerId) {
-      return TILES.map((t, i) => ({ t, i })).filter(
-        (x) => x.t.type === 'prop' && state.owners[x.i] === playerId && hasFullGroup(playerId, x.t.group) && (state.houses[x.i] || 0) > 0
-      );
+      return TILES.map((t, i) => ({ t, i })).filter((x) => canSellOnTile(playerId, x.i));
     }
 
     function canMortgageTile(playerId, idx) {
       const tile = TILES[idx];
-      return !!(tile && tile.price && state.owners[idx] === playerId && !state.mortgaged[idx] && !(state.houses[idx] || 0) && !(tile.group && groupHasHouses(playerId, tile.group)));
+      return !!(tile && tile.price && Number(state.owners[idx]) === playerId && !state.mortgaged[idx] && !(state.houses[idx] || 0) && !(tile.group && groupHasHouses(playerId, tile.group)));
     }
 
     function canUnmortgageTile(playerId, idx) {
       const tile = TILES[idx];
-      return !!(tile && tile.price && state.owners[idx] === playerId && state.mortgaged[idx] && state.players[playerId].cash >= unmortgageCost(idx));
+      return !!(tile && tile.price && Number(state.owners[idx]) === playerId && state.mortgaged[idx] && state.players[playerId].cash >= unmortgageCost(idx));
     }
 
     function calcRent(i, ownerId, diceSum) {
       if (state.mortgaged[i]) return 0;
       const tile = TILES[i];
       if (tile.type === 'rail') {
-        const count = TILES.filter((t, idx) => t.type === 'rail' && state.owners[idx] === ownerId && !state.mortgaged[idx]).length;
+        const count = TILES.filter((t, idx) => t.type === 'rail' && Number(state.owners[idx]) === ownerId).length;
         return count ? 25 * Math.pow(2, count - 1) : 0;
       }
       if (tile.type === 'util') {
-        const count = TILES.filter((t, idx) => t.type === 'util' && state.owners[idx] === ownerId && !state.mortgaged[idx]).length;
+        const count = TILES.filter((t, idx) => t.type === 'util' && Number(state.owners[idx]) === ownerId).length;
         return count ? diceSum * (count === 2 ? 10 : 4) : 0;
       }
       const h = state.houses[i] || 0;
-      const bonus = hasFullGroup(ownerId, tile.group) && h === 0 ? 2 : 1;
-      return tile.rent * PROP_MULTS[h] * bonus;
+      if (h > 0) return tile.rent * PROP_MULTS[h];
+      const bonus = ownsMonopoly(ownerId, tile.group) ? 2 : 1;
+      return tile.rent * bonus;
     }
 
-    function payMoney(fromId, toId, amount) {
+    function releaseBuildingsOnTile(idx) {
+      const h = state.houses[idx] || 0;
+      if (h === 5) state.bankHotels += 1;
+      else if (h > 0) state.bankHouses += h;
+      delete state.houses[idx];
+    }
+
+    function drawCard(deckKey) {
+      const deck = state[deckKey];
+      if (!deck || !deck.length) state[deckKey] = shuffle(BASE_CARDS.map((_, i) => i));
+      const idx = state[deckKey].shift();
+      const card = BASE_CARDS[idx];
+      if (!card.gojf) state[deckKey].push(idx);
+      return { card, deckKey };
+    }
+
+    function returnGojfCard(deckKey) {
+      const idx = BASE_CARDS.findIndex((c) => c.gojf);
+      if (idx >= 0) state[deckKey].push(idx);
+    }
+
+    function sendToJail(p, reason) {
+      p.pos = 10;
+      p.jail = 1;
+      p.jailTurns = 0;
+      p.doublesStreak = 0;
+      log(`${p.name} → Jail (${reason})`);
+    }
+
+    async function runAuction(tileIdx) {
+      const tile = TILES[tileIdx];
+      const bidders = state.players.filter((p) => !p.bankrupt);
+      if (!bidders.length) return;
+
+      let highestBid = 0;
+      let highestBidder = null;
+
+      if (!state.players[0].bankrupt) {
+        const startBid = Math.min(10, state.players[0].cash);
+        const humanBid = startBid > 0 ? await showChoiceModal(
+          `Auction: ${tile.name}`,
+          `<p style="font-size:0.85rem;color:#cbd5e1;">Bidding starts at ${fmt(10)}. Face value: ${fmt(tile.price)}. Your cash: ${fmt(state.players[0].cash)}</p>`,
+          [
+            { label: 'Pass', value: 0 },
+            { label: `Bid ${fmt(10)}`, value: 10, className: 'primary' },
+            ...(state.players[0].cash >= 25 ? [{ label: `Bid ${fmt(25)}`, value: 25, className: 'accent' }] : []),
+            ...(state.players[0].cash >= Math.floor(tile.price * 0.7) ? [{ label: `Bid ${fmt(Math.floor(tile.price * 0.7))}`, value: Math.floor(tile.price * 0.7), className: 'warn' }] : [])
+          ]
+        ) : 0;
+        if (humanBid > 0 && state.players[0].cash >= humanBid) {
+          highestBid = humanBid;
+          highestBidder = state.players[0];
+        }
+      }
+
+      for (const cpu of bidders) {
+        if (!cpu.isCPU) continue;
+        const maxBid = Math.min(cpu.cash - 50, Math.floor(tile.price * (cpu.style === 'aggressive' ? 0.95 : 0.75)));
+        const candidate = Math.max(10, maxBid);
+        if (maxBid >= 10 && candidate > highestBid) {
+          highestBid = candidate;
+          highestBidder = cpu;
+        }
+      }
+
+      if (highestBidder && highestBid > 0) {
+        highestBidder.cash -= highestBid;
+        state.owners[tileIdx] = highestBidder.id;
+        log(`Auction: ${highestBidder.name} won ${tile.name} for ${fmt(highestBid)}`);
+      } else {
+        log(`Auction: ${tile.name} remained unsold with Bank`);
+      }
+    }
+
+    async function handleBankruptcy(debtor, creditorId) {
+      debtor.bankrupt = true;
+      debtor.jail = 0;
+      const owned = Object.keys(state.owners).map(Number).filter((k) => Number(state.owners[k]) === debtor.id);
+
+      if (creditorId !== null && state.players[creditorId] && !state.players[creditorId].bankrupt) {
+        const creditor = state.players[creditorId];
+        creditor.cash += debtor.cash;
+        debtor.cash = 0;
+        creditor.gojf += debtor.gojf;
+        debtor.gojf = 0;
+        for (const k of owned) {
+          state.owners[k] = creditor.id;
+          if (state.mortgaged[k]) {
+            const interest = Math.ceil(mortgageValue(k) * 0.1);
+            if (!creditor.isCPU) {
+              const lift = await showChoiceModal(
+                `Inherited Mortgaged ${TILES[k].name}`,
+                `<p style="font-size:0.85rem;color:#cbd5e1;">Pay ${fmt(unmortgageCost(k))} to unmortgage, or ${fmt(interest)} interest to keep mortgaged.</p>`,
+                [
+                  { label: `Keep (${fmt(interest)})`, value: false },
+                  { label: `Unmortgage (${fmt(unmortgageCost(k))})`, value: true, className: 'primary' }
+                ]
+              );
+              if (lift && creditor.cash >= unmortgageCost(k)) {
+                creditor.cash -= unmortgageCost(k);
+                delete state.mortgaged[k];
+              } else {
+                creditor.cash = Math.max(0, creditor.cash - interest);
+              }
+            } else {
+              creditor.cash = Math.max(0, creditor.cash - interest);
+            }
+          }
+        }
+        log(`${debtor.name} bankrupt → assets transferred to ${creditor.name}`);
+      } else {
+        debtor.cash = 0;
+        for (let i = 0; i < debtor.gojf; i++) returnGojfCard('chanceDeck');
+        debtor.gojf = 0;
+        for (const k of owned) {
+          releaseBuildingsOnTile(k);
+          delete state.owners[k];
+          delete state.mortgaged[k];
+        }
+        log(`${debtor.name} bankrupt to Bank → properties seized & auctioned`);
+        for (const k of owned) await runAuction(k);
+      }
+    }
+
+    async function payMoney(fromId, toId, amount) {
       const payer = state.players[fromId];
       if (payer.cash >= amount) {
         payer.cash -= amount;
         if (toId !== null) state.players[toId].cash += amount;
-        return;
+        return true;
       }
-      if (toId !== null) state.players[toId].cash += payer.cash;
-      payer.cash = 0;
-      payer.bankrupt = true;
-      Object.keys(state.owners).forEach((k) => {
-        if (Number(state.owners[k]) === fromId) {
-          if (toId !== null) state.owners[k] = toId;
-          else { delete state.owners[k]; delete state.houses[k]; delete state.mortgaged[k]; }
-        }
-      });
-      log(`${payer.name} bankrupt!`);
+      await handleBankruptcy(payer, toId);
+      return false;
     }
 
     function showChoiceModal(title, bodyHtml, choices) {
@@ -725,19 +866,19 @@
       let rowsHtml = `<p style="font-size:0.85rem;color:#cbd5e1;">Owner: ${owner ? owner.name : 'Unowned'} · ${isMort ? 'Mortgaged' : `Houses: ${h}`}</p>`;
 
       if (tile.type === 'prop') {
-        const mono = owner && !isMort && h === 0 && hasFullGroup(ownerId, tile.group);
+        const mono = owner && !isMort && h === 0 && ownsMonopoly(ownerId, tile.group);
         const rows = [
-          ['Base', `$${tile.rent}`, owner && !isMort && h === 0 && !mono],
-          ['Full Set', `$${tile.rent * 2}`, mono],
-          ['1 House', `$${tile.rent * 4}`, owner && !isMort && h === 1],
-          ['2 Houses', `$${tile.rent * 10}`, owner && !isMort && h === 2],
-          ['3 Houses', `$${tile.rent * 22}`, owner && !isMort && h === 3],
-          ['4 Houses', `$${tile.rent * 30}`, owner && !isMort && h === 4],
-          ['Hotel', `$${tile.rent * 42}`, owner && !isMort && h === 5]
+          ['Base', fmt(tile.rent), owner && !isMort && h === 0 && !mono],
+          ['Monopoly (2×)', fmt(tile.rent * 2), mono],
+          ['1 House', fmt(tile.rent * 4), owner && !isMort && h === 1],
+          ['2 Houses', fmt(tile.rent * 10), owner && !isMort && h === 2],
+          ['3 Houses', fmt(tile.rent * 22), owner && !isMort && h === 3],
+          ['4 Houses', fmt(tile.rent * 30), owner && !isMort && h === 4],
+          ['Hotel', fmt(tile.rent * 42), owner && !isMort && h === 5]
         ];
-        rowsHtml += `<table class="rent-table"><thead><tr><th>Tier</th><th>Rent</th></tr></thead><tbody>${rows.map(([t, v, a]) => `<tr class="${a ? 'active-tier' : ''}"><td>${t}</td><td>${isMort ? '$0' : v}</td></tr>`).join('')}</tbody></table>`;
+        rowsHtml += `<table class="rent-table"><thead><tr><th>Tier</th><th>Rent</th></tr></thead><tbody>${rows.map(([t, v, a]) => `<tr class="${a ? 'active-tier' : ''}"><td>${t}</td><td>${isMort ? fmt(0) : v}</td></tr>`).join('')}</tbody></table>`;
       } else if (tile.type === 'rail') {
-        rowsHtml += `<table class="rent-table"><tbody>${[1,2,3,4].map((n) => `<tr><td>${n} Line${n>1?'s':''}</td><td>$${25*Math.pow(2,n-1)}</td></tr>`).join('')}</tbody></table>`;
+        rowsHtml += `<table class="rent-table"><tbody>${[1,2,3,4].map((n) => `<tr><td>${n} Line${n>1?'s':''}</td><td>${fmt(25*Math.pow(2,n-1))}</td></tr>`).join('')}</tbody></table>`;
       } else if (tile.type === 'util') {
         rowsHtml += `<table class="rent-table"><tbody><tr><td>1 Utility</td><td>4× Dice</td></tr><tr><td>2 Utilities</td><td>10× Dice</td></tr></tbody></table>`;
       }
@@ -747,10 +888,10 @@
 
     function getPlayerGroupBadges(playerId) {
       return GROUP_ORDER.map((g) => {
-        const tiles = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.group === g);
-        const owned = tiles.filter((x) => state.owners[x.i] === playerId).length;
+        const tiles = groupIndices(g);
+        const owned = tiles.filter((i) => Number(state.owners[i]) === playerId).length;
         if (!owned) return '';
-        const full = tiles.every((x) => state.owners[x.i] === playerId);
+        const full = tiles.every((i) => Number(state.owners[i]) === playerId);
         return `<span class="p-group-pill ${full ? 'full' : ''}" title="${g} (${owned}/${tiles.length})"><span class="p-group-swatch" style="background:${COLORS[g]}"></span>${owned}/${tiles.length}</span>`;
       }).filter(Boolean).join('');
     }
@@ -760,7 +901,7 @@
       strip.innerHTML = state.players.map((p, i) => `
         <div class="p-chip ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}" onclick="selectedTile=${p.pos};render();">
           <div class="p-top"><span class="dot" style="background:${p.color}"></span>${p.name}</div>
-          <div>$${p.cash}${p.jail ? ' · J' : ''}</div>
+          <div>${fmt(p.cash)}${p.jail ? ' · J' : ''}${p.gojf ? ` · ${p.gojf}F` : ''}</div>
           ${p.isCPU ? `<div style="color:#94a3b8;font-size:0.56rem;">${p.style}</div>` : ''}
           <div class="p-groups">${getPlayerGroupBadges(p.id) || '<span style="color:#64748b;font-size:0.6rem;">No sets</span>'}</div>
         </div>
@@ -770,7 +911,7 @@
     function renderSideInspector() {
       const totalPurchasable = TILES.filter((t) => t.price).length;
       const totalOwned = Object.keys(state.owners).length;
-      document.getElementById('portfolioSummary').textContent = `${totalOwned}/${totalPurchasable} owned`;
+      document.getElementById('portfolioSummary').textContent = `${totalOwned}/${totalPurchasable} owned · Bank ${state.bankHouses}H/${state.bankHotels}★`;
 
       const grid = document.getElementById('sideInspectorGrid');
       grid.innerHTML = state.players.map((p, i) => {
@@ -782,7 +923,7 @@
           const mort = !!state.mortgaged[idx];
           const h = state.houses[idx] || 0;
           const border = t.group ? COLORS[t.group] : '#64748b';
-          const hTag = h === 5 ? ' H' : h > 0 ? ` ${h}h` : '';
+          const hTag = h === 5 ? ' ★' : h > 0 ? ` ${h}h` : '';
           return `<span class="si-chip ${mort ? 'mort' : ''}" style="border-left-color:${border}" onclick="event.stopPropagation();selectedTile=${idx};render();">${t.name}${hTag}</span>`;
         }).join('');
 
@@ -790,11 +931,11 @@
           <div class="si-card ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}" onclick="selectedTile=${p.pos};render();">
             <div class="si-top">
               <span class="si-name"><span class="dot" style="background:${p.color}"></span>${p.name}</span>
-              <span class="si-cash">$${p.cash}</span>
+              <span class="si-cash">${fmt(p.cash)}</span>
             </div>
             <div class="si-meta">
               <span>${TILES[p.pos].name}${p.jail ? ' · Jail' : ''}</span>
-              <span>${ownedIdxs.length} props</span>
+              <span>${ownedIdxs.length} props${p.gojf ? ` · ${p.gojf} GOJF` : ''}</span>
             </div>
             <div class="si-props">${propChips || '<span style="color:#64748b;font-size:0.62rem;">No properties</span>'}</div>
           </div>
@@ -842,7 +983,7 @@
         if (tile.price) {
           const pr = document.createElement('div');
           pr.className = 'tile-price';
-          pr.textContent = `$${tile.price}`;
+          pr.textContent = fmt(tile.price);
           div.appendChild(pr);
         }
         const ownerId = state.owners[i];
@@ -894,8 +1035,8 @@
       const isMort = !!state.mortgaged[selectedTile];
       document.getElementById('inspectorSwatch').style.background = tile.group ? COLORS[tile.group] : '#475569';
       document.getElementById('inspectorTitle').textContent = `${tile.name} (${owner ? owner.name : 'Free'})`;
-      document.getElementById('inspectorSub').textContent = isMort ? `Mortgaged · $${unmortgageCost(selectedTile)} lift` : `Houses: ${state.houses[selectedTile] || 0} · Tap for table`;
-      document.getElementById('inspectorRent').textContent = isMort ? '$0' : tile.rent ? `$${tile.rent}+` : '—';
+      document.getElementById('inspectorSub').textContent = isMort ? `Mortgaged · ${fmt(unmortgageCost(selectedTile))} lift` : `Houses: ${state.houses[selectedTile] || 0} · Tap for table`;
+      document.getElementById('inspectorRent').textContent = isMort ? fmt(0) : tile.rent ? `${fmt(tile.rent)}+` : '—';
     }
 
     function renderDock() {
@@ -905,15 +1046,15 @@
       const sellBtn = document.getElementById('sellHouseBtn');
       const targetSell = sellable.find((x) => x.i === selectedTile) || sellable[0];
       sellBtn.disabled = human.bankrupt || !sellable.length;
-      sellBtn.textContent = targetSell ? `Sell +$${houseRefund(targetSell.i)}` : 'Sell';
+      sellBtn.textContent = targetSell ? `Sell +${fmt(houseRefund(targetSell.i))}` : 'Sell';
 
       const mortBtn = document.getElementById('mortgageBtn');
       if (canUnmortgageTile(0, selectedTile)) {
         mortBtn.disabled = false;
-        mortBtn.textContent = `Lift $${unmortgageCost(selectedTile)}`;
+        mortBtn.textContent = `Lift ${fmt(unmortgageCost(selectedTile))}`;
       } else if (canMortgageTile(0, selectedTile)) {
         mortBtn.disabled = false;
-        mortBtn.textContent = `Mort +$${mortgageValue(selectedTile)}`;
+        mortBtn.textContent = `Mort +${fmt(mortgageValue(selectedTile))}`;
       } else {
         mortBtn.disabled = true;
         mortBtn.textContent = 'Mortgage';
@@ -941,27 +1082,40 @@
 
     async function resolveLanding(p, sum) {
       const tile = TILES[p.pos];
-      if (tile.type === 'gotojail') { p.pos = 10; p.jail = 3; log(`${p.name} → Jail`); return; }
-      if (tile.type === 'tax') { payMoney(p.id, null, tile.amount); log(`${p.name} tax -$${tile.amount}`); return; }
+      if (tile.type === 'gotojail') { sendToJail(p, 'Go to Jail'); return; }
+      if (tile.type === 'tax') { await payMoney(p.id, null, tile.amount); log(`${p.name} tax -${fmt(tile.amount)}`); return; }
       if (tile.type === 'chance' || tile.type === 'chest') {
-        const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+        const deckKey = tile.type === 'chance' ? 'chanceDeck' : 'chestDeck';
+        const { card } = drawCard(deckKey);
         log(`${p.name}: ${card.text}`);
-        if (card.money) card.money > 0 ? (p.cash += card.money) : payMoney(p.id, null, -card.money);
-        if (card.jail) { p.pos = 10; p.jail = 3; }
-        if (card.moveTo !== undefined) { if (card.goBonus) p.cash += card.goBonus; p.pos = card.moveTo; }
+        if (card.gojf) { p.gojf += 1; return; }
+        if (card.money) {
+          if (card.money > 0) p.cash += card.money;
+          else await payMoney(p.id, null, -card.money);
+        }
+        if (card.jail) { sendToJail(p, 'Card'); return; }
+        if (card.moveTo !== undefined) {
+          if (card.collectGo && p.pos > card.moveTo) p.cash += 200;
+          p.pos = card.moveTo;
+          if (card.collectGo && p.pos === 0) p.cash += 200;
+        }
         return;
       }
       if (tile.price) {
         const ownerId = state.owners[p.pos];
         if (ownerId === undefined) {
           if (!p.isCPU) {
-            if (p.cash < tile.price) { log(`Can't afford ${tile.name}`); return; }
+            if (p.cash < tile.price) {
+              log(`Can't afford ${tile.name} → auction`);
+              await runAuction(p.pos);
+              return;
+            }
             const buy = await showChoiceModal(
               `Buy ${tile.name}?`,
-              `<p style="font-size:0.86rem;color:#cbd5e1;">Price: <strong>$${tile.price}</strong> · Base rent: <strong>$${tile.rent}</strong><br/>Your cash: <strong>$${p.cash}</strong></p>`,
+              `<p style="font-size:0.86rem;color:#cbd5e1;">Price: <strong>${fmt(tile.price)}</strong> · Base rent: <strong>${fmt(tile.rent)}</strong><br/>Your cash: <strong>${fmt(p.cash)}</strong></p>`,
               [
-                { label: 'Pass', value: false },
-                { label: `Buy $${tile.price}`, value: true, className: 'primary' }
+                { label: 'Auction', value: false },
+                { label: `Buy ${fmt(tile.price)}`, value: true, className: 'primary' }
               ]
             );
             if (buy) {
@@ -969,7 +1123,7 @@
               state.owners[p.pos] = p.id;
               log(`You bought ${tile.name}`);
             } else {
-              log(`You passed on ${tile.name}`);
+              await runAuction(p.pos);
             }
             return;
           }
@@ -978,11 +1132,15 @@
             p.cash -= tile.price;
             state.owners[p.pos] = p.id;
             log(`${p.name} bought ${tile.name}`);
+          } else {
+            await runAuction(p.pos);
           }
         } else if (ownerId !== p.id && !state.mortgaged[p.pos]) {
           const rent = calcRent(p.pos, ownerId, sum);
-          payMoney(p.id, ownerId, rent);
-          log(`${p.name} paid $${rent} → ${state.players[ownerId].name}`);
+          if (rent > 0) {
+            await payMoney(p.id, ownerId, rent);
+            log(`${p.name} paid ${fmt(rent)} → ${state.players[ownerId].name}`);
+          }
         }
       }
     }
@@ -991,13 +1149,13 @@
       if (Math.random() > (p.tradeChance ?? 0.3)) return;
       const groups = [...new Set(TILES.map((t) => t.group).filter(Boolean))];
       for (const group of groups) {
-        const groupIdxs = TILES.map((t, i) => (t.group === group ? i : -1)).filter((i) => i >= 0);
-        const missing = groupIdxs.filter((i) => state.owners[i] !== p.id);
+        const groupIdxs = groupIndices(group);
+        const missing = groupIdxs.filter((i) => Number(state.owners[i]) !== p.id);
         if (missing.length !== 1) continue;
 
         const targetIdx = missing[0];
         const ownerId = state.owners[targetIdx];
-        if (ownerId === undefined || (state.houses[targetIdx] || 0) > 0) continue;
+        if (ownerId === undefined || groupHasHouses(ownerId, group)) continue;
 
         const targetPlayer = state.players[ownerId];
         if (!targetPlayer || targetPlayer.bankrupt) continue;
@@ -1006,12 +1164,12 @@
           Math.floor(TILES[targetIdx].price * (1.15 + Math.random() * 0.2)),
           p.cash - 100
         );
-        if (offerCash < TILES[targetIdx].price * 0.9) continue;
+        if (offerCash < TILES[targetIdx].price * 0.9 || offerCash <= 0) continue;
 
         if (!targetPlayer.isCPU) {
           const accept = await showChoiceModal(
             `${p.name} (${p.style}) wants ${TILES[targetIdx].name}`,
-            `<p style="font-size:0.86rem;color:#cbd5e1;">Offer: <strong>$${offerCash}</strong> cash for <strong>${TILES[targetIdx].name}</strong> (face value $${TILES[targetIdx].price}).</p>`,
+            `<p style="font-size:0.86rem;color:#cbd5e1;">Offer: <strong>${fmt(offerCash)}</strong> cash for <strong>${TILES[targetIdx].name}</strong> (face value ${fmt(TILES[targetIdx].price)}).</p>`,
             [
               { label: 'Decline', value: false },
               { label: 'Accept', value: true, className: 'primary' }
@@ -1021,7 +1179,7 @@
             p.cash -= offerCash;
             targetPlayer.cash += offerCash;
             state.owners[targetIdx] = p.id;
-            log(`You sold ${TILES[targetIdx].name} to ${p.name} for $${offerCash}`);
+            log(`You sold ${TILES[targetIdx].name} to ${p.name} for ${fmt(offerCash)}`);
           } else {
             log(`You declined ${p.name}'s offer for ${TILES[targetIdx].name}`);
           }
@@ -1033,7 +1191,7 @@
           p.cash -= offerCash;
           targetPlayer.cash += offerCash;
           state.owners[targetIdx] = p.id;
-          log(`${p.name} bought ${TILES[targetIdx].name} from ${targetPlayer.name} ($${offerCash})`);
+          log(`${p.name} bought ${TILES[targetIdx].name} from ${targetPlayer.name} (${fmt(offerCash)})`);
           return;
         }
       }
@@ -1045,8 +1203,15 @@
         const pick = buildOpts[0];
         const reserve = p.buildReserve ?? 250;
         if (p.cash - pick.t.house >= reserve) {
+          const cur = state.houses[pick.i] || 0;
+          if (cur === 4) {
+            state.bankHotels -= 1;
+            state.bankHouses += 4;
+          } else {
+            state.bankHouses -= 1;
+          }
           p.cash -= pick.t.house;
-          state.houses[pick.i] = (state.houses[pick.i] || 0) + 1;
+          state.houses[pick.i] = cur + 1;
           log(`${p.name} built on ${pick.t.name}`);
         }
       }
@@ -1054,7 +1219,15 @@
         const sellable = getSellableProps(p.id);
         if (sellable.length) {
           const pick = sellable[0];
-          state.houses[pick.i] -= 1;
+          const cur = state.houses[pick.i] || 0;
+          if (cur === 5) {
+            state.bankHotels += 1;
+            state.bankHouses -= 4;
+            state.houses[pick.i] = 4;
+          } else {
+            state.bankHouses += 1;
+            state.houses[pick.i] = cur - 1;
+          }
           p.cash += houseRefund(pick.i);
           log(`${p.name} sold house on ${pick.t.name}`);
           return;
@@ -1103,55 +1276,105 @@
 
         const d1 = Math.floor(Math.random() * 6) + 1;
         const d2 = Math.floor(Math.random() * 6) + 1;
+        const isDouble = d1 === d2;
         state.dice = [d1, d2];
         beep(620);
 
+        let releasedFromJailByDouble = false;
+
         if (p.jail > 0) {
-          if (d1 === d2) {
-            p.jail = 0;
-          } else if (!p.isCPU && p.cash >= 50) {
-            const pay = await showChoiceModal(
-              'Leave Jail?',
-              `<p style="font-size:0.86rem;color:#cbd5e1;">Rolled ${d1}+${d2}. Pay $50 to leave now or stay (${p.jail - 1} left)?</p>`,
-              [{ label: 'Stay', value: false }, { label: 'Pay $50', value: true, className: 'primary' }]
+          p.jailTurns = (p.jailTurns || 0) + 1;
+          if (p.gojf > 0 && !p.isCPU) {
+            const useCard = await showChoiceModal(
+              'Use Get Out of Jail Free?',
+              `<p style="font-size:0.86rem;color:#cbd5e1;">You have ${p.gojf} card(s). Use one to leave Jail and roll now?</p>`,
+              [{ label: 'No', value: false }, { label: 'Use Card', value: true, className: 'primary' }]
             );
-            if (pay) { p.cash -= 50; p.jail = 0; }
-            else {
-              p.jail -= 1;
-              state.status = 'You stayed in Jail';
+            if (useCard) {
+              p.gojf -= 1;
+              returnGojfCard('chanceDeck');
+              p.jail = 0;
+              p.jailTurns = 0;
+            }
+          }
+          if (p.jail > 0) {
+            if (isDouble) {
+              p.jail = 0;
+              p.jailTurns = 0;
+              releasedFromJailByDouble = true;
+              log(`${p.name} rolled doubles to exit Jail`);
+            } else if (!p.isCPU && p.jailTurns < 3 && p.cash >= 50) {
+              const pay = await showChoiceModal(
+                'Leave Jail?',
+                `<p style="font-size:0.86rem;color:#cbd5e1;">Rolled ${d1}+${d2}. Pay ${fmt(50)} to leave now or stay (turn ${p.jailTurns}/3)?</p>`,
+                [{ label: 'Stay', value: false }, { label: `Pay ${fmt(50)}`, value: true, className: 'primary' }]
+              );
+              if (pay) { p.cash -= 50; p.jail = 0; p.jailTurns = 0; }
+              else {
+                state.status = 'You stayed in Jail';
+                state.turn = (state.turn + 1) % state.players.length;
+                render();
+                scheduleLoop(900);
+                return;
+              }
+            } else if (p.jailTurns >= 3) {
+              await payMoney(p.id, null, 50);
+              p.jail = 0;
+              p.jailTurns = 0;
+              log(`${p.name} paid ${fmt(50)} after 3rd Jail roll`);
+            } else if (p.isCPU && p.cash >= 220) {
+              p.cash -= 50;
+              p.jail = 0;
+              p.jailTurns = 0;
+            } else {
+              state.status = `${p.name} in Jail`;
               state.turn = (state.turn + 1) % state.players.length;
               render();
               scheduleLoop(900);
               return;
             }
-          } else if (p.isCPU && p.cash >= 220) {
-            p.cash -= 50;
-            p.jail = 0;
-          } else {
-            p.jail -= 1;
-            state.status = `${p.name} in Jail`;
-            state.turn = (state.turn + 1) % state.players.length;
-            render();
-            scheduleLoop(900);
-            return;
           }
         }
 
+        if (isDouble && !releasedFromJailByDouble) {
+          p.doublesStreak = (p.doublesStreak || 0) + 1;
+          if (p.doublesStreak >= 3) {
+            sendToJail(p, '3rd consecutive double — speeding');
+            state.status = `${p.name} speeding → Jail`;
+            render();
+            state.turn = (state.turn + 1) % state.players.length;
+            scheduleLoop(900);
+            return;
+          }
+        } else {
+          p.doublesStreak = 0;
+        }
+
         const oldPos = p.pos;
-        p.pos = (p.pos + d1 + d2) % TILES.length;
-        if (p.pos < oldPos) p.cash += 200;
+        const steps = d1 + d2;
+        p.pos = (p.pos + steps) % TILES.length;
+        if (p.pos < oldPos) {
+          p.cash += 200;
+          log(`${p.name} passed GO (+${fmt(200)})`);
+        }
         selectedTile = p.pos;
-        state.status = `${p.name} rolled ${d1 + d2}`;
+        state.status = `${p.name} rolled ${steps}${isDouble ? ' (DBL)' : ''}`;
         render();
-        await resolveLanding(p, d1 + d2);
-        if (p.isCPU) {
+        await resolveLanding(p, steps);
+        if (p.isCPU && !p.bankrupt) {
           cpuAutoManage(p);
           await cpuTryTrade(p);
         }
         render();
 
-        state.turn = (state.turn + 1) % state.players.length;
-        scheduleLoop(850);
+        if (isDouble && !releasedFromJailByDouble && !p.bankrupt && p.jail === 0) {
+          state.status = `${p.name} doubles — bonus roll`;
+          scheduleLoop(650);
+        } else {
+          p.doublesStreak = 0;
+          state.turn = (state.turn + 1) % state.players.length;
+          scheduleLoop(850);
+        }
       } finally {
         rolling = false;
         stepping = false;
@@ -1168,15 +1391,23 @@
       const opts = getBuildableProps(0);
       if (!opts.length) return;
       const target = opts.find((x) => x.i === selectedTile) || opts[0];
+      const cur = state.houses[target.i] || 0;
+      const label = cur === 4 ? 'Hotel' : 'House';
       const ok = await showChoiceModal(
-        `Build on ${target.t.name}?`,
-        `<p style="font-size:0.86rem;color:#cbd5e1;">Cost: <strong>$${target.t.house}</strong> · Level: ${state.houses[target.i] || 0}/5 · Cash: $${state.players[0].cash}</p>`,
+        `Build ${label} on ${target.t.name}?`,
+        `<p style="font-size:0.86rem;color:#cbd5e1;">Cost: <strong>${fmt(target.t.house)}</strong> · Level: ${cur}/5 · Cash: ${fmt(state.players[0].cash)}</p>`,
         [{ label: 'Cancel', value: false }, { label: 'Build', value: true, className: 'primary' }]
       );
-      if (ok && state.players[0].cash >= target.t.house) {
+      if (ok && state.players[0].cash >= target.t.house && canBuildOnTile(0, target.i)) {
+        if (cur === 4) {
+          state.bankHotels -= 1;
+          state.bankHouses += 4;
+        } else {
+          state.bankHouses -= 1;
+        }
         state.players[0].cash -= target.t.house;
-        state.houses[target.i] = (state.houses[target.i] || 0) + 1;
-        log(`You built on ${target.t.name}`);
+        state.houses[target.i] = cur + 1;
+        log(`You built ${label.toLowerCase()} on ${target.t.name}`);
         render();
       }
     };
@@ -1185,16 +1416,24 @@
       const opts = getSellableProps(0);
       if (!opts.length) return;
       const target = opts.find((x) => x.i === selectedTile) || opts[0];
+      const cur = state.houses[target.i] || 0;
       const refund = houseRefund(target.i);
       const ok = await showChoiceModal(
-        `Sell house on ${target.t.name}?`,
-        `<p style="font-size:0.86rem;color:#cbd5e1;">Refund: <strong>+$${refund}</strong> · Level: ${state.houses[target.i] || 0}/5</p>`,
+        `Sell ${cur === 5 ? 'hotel' : 'house'} on ${target.t.name}?`,
+        `<p style="font-size:0.86rem;color:#cbd5e1;">Refund: <strong>+${fmt(refund)}</strong> · Level: ${cur}/5</p>`,
         [{ label: 'Cancel', value: false }, { label: 'Sell', value: true, className: 'danger' }]
       );
-      if (ok && (state.houses[target.i] || 0) > 0) {
-        state.houses[target.i] -= 1;
+      if (ok && canSellOnTile(0, target.i)) {
+        if (cur === 5) {
+          state.bankHotels += 1;
+          state.bankHouses -= 4;
+          state.houses[target.i] = 4;
+        } else {
+          state.bankHouses += 1;
+          state.houses[target.i] = cur - 1;
+        }
         state.players[0].cash += refund;
-        log(`You sold house on ${target.t.name}`);
+        log(`You sold building on ${target.t.name}`);
         render();
       }
     };
@@ -1205,7 +1444,7 @@
         const cost = unmortgageCost(idx);
         const ok = await showChoiceModal(
           `Lift mortgage on ${TILES[idx].name}?`,
-          `<p style="font-size:0.86rem;color:#cbd5e1;">Pay <strong>$${cost}</strong> to restore rent & building.</p>`,
+          `<p style="font-size:0.86rem;color:#cbd5e1;">Pay <strong>${fmt(cost)}</strong> (mortgage + 10% interest).</p>`,
           [{ label: 'Cancel', value: false }, { label: 'Lift', value: true, className: 'primary' }]
         );
         if (ok) { state.players[0].cash -= cost; delete state.mortgaged[idx]; log(`You lifted ${TILES[idx].name}`); render(); }
@@ -1213,7 +1452,7 @@
         const val = mortgageValue(idx);
         const ok = await showChoiceModal(
           `Mortgage ${TILES[idx].name}?`,
-          `<p style="font-size:0.86rem;color:#cbd5e1;">Receive <strong>+$${val}</strong>. Rent becomes $0 while mortgaged.</p>`,
+          `<p style="font-size:0.86rem;color:#cbd5e1;">Receive <strong>+${fmt(val)}</strong>. Rent becomes ${fmt(0)} while mortgaged.</p>`,
           [{ label: 'Cancel', value: false }, { label: 'Mortgage', value: true, className: 'warn' }]
         );
         if (ok) { state.players[0].cash += val; state.mortgaged[idx] = true; log(`You mortgaged ${TILES[idx].name}`); render(); }
@@ -1224,23 +1463,38 @@
       const cpus = state.players.filter((p) => p.isCPU && !p.bankrupt);
       if (!cpus.length) return;
       clearLoop();
-      const humanProps = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.price && state.owners[x.i] === 0 && !(state.houses[x.i] || 0));
+      const canTradeProp = (pid, idx) => {
+        const t = TILES[idx];
+        if (!t || !t.price || Number(state.owners[idx]) !== pid) return false;
+        return !(t.group && groupHasHouses(pid, t.group));
+      };
+      const humanProps = TILES.map((t, i) => ({ t, i })).filter((x) => canTradeProp(0, x.i));
       const backdrop = document.getElementById('modalBackdrop');
       modalOpen = true;
       const renderTrade = (pid) => {
         const cpu = state.players[pid];
-        const cpuProps = TILES.map((t, i) => ({ t, i })).filter((x) => x.t.price && state.owners[x.i] === pid && !(state.houses[x.i] || 0));
+        const cpuProps = TILES.map((t, i) => ({ t, i })).filter((x) => canTradeProp(pid, x.i));
         document.getElementById('modalBody').innerHTML = `
-          <select id="tPartner">${cpus.map((c) => `<option value="${c.id}" ${c.id===pid?'selected':''}>${c.name} (${c.style} · $${c.cash})</option>`).join('')}</select>
+          <select id="tPartner">${cpus.map((c) => `<option value="${c.id}" ${c.id===pid?'selected':''}>${c.name} (${c.style} · ${fmt(c.cash)} · ${c.gojf} GOJF)</option>`).join('')}</select>
           <div class="trade-grid">
-            <div class="trade-col"><strong>Offer</strong><input id="tOffCash" type="number" min="0" max="${state.players[0].cash}" value="0"/><div class="trade-list">${humanProps.map((x) => `<label><input type="checkbox" class="tOff" value="${x.i}"/>${x.t.name}</label>`).join('')}</div></div>
-            <div class="trade-col"><strong>Request</strong><input id="tReqCash" type="number" min="0" max="${cpu.cash}" value="0"/><div class="trade-list">${cpuProps.map((x) => `<label><input type="checkbox" class="tReq" value="${x.i}"/>${x.t.name}</label>`).join('')}</div></div>
+            <div class="trade-col">
+              <strong>Offer</strong>
+              <input id="tOffCash" type="number" min="0" max="${state.players[0].cash}" value="0"/>
+              <label style="font-size:0.75rem;display:flex;gap:4px;margin-top:4px;"><input id="tOffGojf" type="checkbox" ${state.players[0].gojf ? '' : 'disabled'}/>GOJF (${state.players[0].gojf})</label>
+              <div class="trade-list">${humanProps.map((x) => `<label><input type="checkbox" class="tOff" value="${x.i}"/>${x.t.name}${state.mortgaged[x.i] ? ' (M)' : ''}</label>`).join('')}</div>
+            </div>
+            <div class="trade-col">
+              <strong>Request</strong>
+              <input id="tReqCash" type="number" min="0" max="${cpu.cash}" value="0"/>
+              <label style="font-size:0.75rem;display:flex;gap:4px;margin-top:4px;"><input id="tReqGojf" type="checkbox" ${cpu.gojf ? '' : 'disabled'}/>GOJF (${cpu.gojf})</label>
+              <div class="trade-list">${cpuProps.map((x) => `<label><input type="checkbox" class="tReq" value="${x.i}"/>${x.t.name}${state.mortgaged[x.i] ? ' (M)' : ''}</label>`).join('')}</div>
+            </div>
           </div>
           <div id="tMsg" style="margin-top:6px;font-size:0.78rem;color:#fbbf24;"></div>
         `;
         document.getElementById('tPartner').onchange = (e) => renderTrade(Number(e.target.value));
       };
-      document.getElementById('modalTitle').textContent = 'Quick Trade';
+      document.getElementById('modalTitle').textContent = 'Trade';
       renderTrade(cpus[0].id);
       const box = document.getElementById('modalActions');
       box.innerHTML = '';
@@ -1255,16 +1509,24 @@
         const cpu = state.players[pid];
         const offC = Math.max(0, Number(document.getElementById('tOffCash').value) || 0);
         const reqC = Math.max(0, Number(document.getElementById('tReqCash').value) || 0);
+        const offGojf = document.getElementById('tOffGojf').checked ? 1 : 0;
+        const reqGojf = document.getElementById('tReqGojf').checked ? 1 : 0;
         const offP = [...document.querySelectorAll('.tOff:checked')].map((c) => Number(c.value));
         const reqP = [...document.querySelectorAll('.tReq:checked')].map((c) => Number(c.value));
-        const valOff = offP.reduce((s, i) => s + (TILES[i].price || 0), 0) + offC;
-        const valReq = reqP.reduce((s, i) => s + (TILES[i].price || 0), 0) + reqC;
+        if ((offC > 0 && reqC > 0) || (offC === 0 && reqC === 0 && !offP.length && !reqP.length && !offGojf && !reqGojf)) {
+          document.getElementById('tMsg').textContent = 'Trades cannot be gifts/loans or two-way cash swaps.';
+          return;
+        }
+        const valOff = offP.reduce((s, i) => s + (TILES[i].price || 0), 0) + offC + offGojf * 50;
+        const valReq = reqP.reduce((s, i) => s + (TILES[i].price || 0), 0) + reqC + reqGojf * 50;
         if (offC > state.players[0].cash || reqC > cpu.cash || valOff < valReq * (cpu.tradeFairness ?? 1)) {
           document.getElementById('tMsg').textContent = 'CPU rejected offer.';
           return;
         }
         state.players[0].cash = state.players[0].cash - offC + reqC;
         cpu.cash = cpu.cash + offC - reqC;
+        state.players[0].gojf = state.players[0].gojf - offGojf + reqGojf;
+        cpu.gojf = cpu.gojf + offGojf - reqGojf;
         offP.forEach((i) => { state.owners[i] = pid; });
         reqP.forEach((i) => { state.owners[i] = 0; });
         log(`Traded with ${cpu.name}`);
@@ -1326,7 +1588,18 @@
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      state = saved && saved.players ? { ...freshState(), ...saved, mortgaged: saved.mortgaged || {} } : freshState();
+      const base = freshState();
+      state = saved && saved.players
+        ? {
+            ...base,
+            ...saved,
+            mortgaged: saved.mortgaged || {},
+            bankHouses: saved.bankHouses ?? BANK_HOUSES,
+            bankHotels: saved.bankHotels ?? BANK_HOTELS,
+            chanceDeck: saved.chanceDeck || base.chanceDeck,
+            chestDeck: saved.chestDeck || base.chestDeck
+          }
+        : base;
     } catch {
       state = freshState();
     }

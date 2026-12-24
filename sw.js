@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = `ponomoly-pwa-${CACHE_VERSION}`;
 const ASSETS = ['./', './index.html', './manifest.json'];
 
