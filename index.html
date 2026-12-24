@@ -2,12 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Ponomoly — Turbo PWA</title>
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ponomoly</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -32,12 +28,12 @@
     /* Default: Portrait / Phone */
     .app {
       height: 100dvh;
-      max-width: 460px;
+      max-width: 520px;
       margin: 0 auto;
       display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr) auto auto auto minmax(64px, 92px);
-      gap: 6px;
-      padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      gap: 8px;
+      padding: 8px;
     }
     header {
       display: flex;
@@ -47,17 +43,17 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 8px;
+      padding: 7px 10px;
     }
-    header h1 { margin: 0; font-size: 0.92rem; white-space: nowrap; }
-    .header-actions { display: flex; gap: 4px; flex-wrap: nowrap; }
+    header h1 { margin: 0; font-size: 1rem; white-space: nowrap; }
+    .header-actions { display: flex; gap: 5px; flex-wrap: nowrap; }
     button {
       background: #334155;
       color: #fff;
       border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 5px 7px;
-      font-size: 0.72rem;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -70,72 +66,34 @@
     button.accent { background: #0369a1; border-color: #38bdf8; }
     .kbd {
       display: inline-block;
-      margin-left: 3px;
-      padding: 0 3px;
+      margin-left: 4px;
+      padding: 0 4px;
       border-radius: 3px;
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 0.58rem;
+      font-size: 0.64rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      line-height: 1.3;
+      line-height: 1.35;
       vertical-align: middle;
     }
 
-    .players-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-    }
-    .p-chip {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 6px;
-      font-size: 0.65rem;
-      line-height: 1.2;
-      overflow: hidden;
-      cursor: pointer;
-    }
-    .p-chip.active { border-color: #38bdf8; box-shadow: inset 0 0 0 1px #38bdf8; }
-    .p-chip.bankrupt { opacity: 0.4; text-decoration: line-through; }
-    .p-top { display: flex; align-items: center; gap: 4px; font-weight: 700; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-    .p-groups {
-      display: none;
-      flex-wrap: wrap;
-      gap: 3px;
-      margin-top: 4px;
-    }
-    .p-group-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 1px 4px;
-      border-radius: 4px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      font-size: 0.62rem;
-      color: #e2e8f0;
-    }
-    .p-group-pill.full { border-color: #22c55e; color: #86efac; }
-    .p-group-swatch { width: 6px; height: 6px; border-radius: 1px; flex: none; }
-
-    /* Compact side-by-side player/property inspector (shown in landscape/desktop) */
+    /* Compact side-by-side portfolio (shown in landscape/desktop) */
     .side-inspector {
       display: none;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 10px 12px;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       min-height: 0;
+      overflow-y: auto;
     }
     .side-inspector-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.68rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
@@ -144,16 +102,16 @@
     .side-inspector-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: 8px;
     }
     .si-card {
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       min-width: 0;
       cursor: pointer;
     }
@@ -164,16 +122,17 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 0.74rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
-    .si-name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .si-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
     .si-cash { color: #7dd3fc; white-space: nowrap; }
-    .si-meta { font-size: 0.65rem; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
-    .si-props { display: flex; flex-wrap: wrap; gap: 3px; min-height: 16px; }
+    .si-meta { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
+    .si-props { display: flex; flex-wrap: wrap; gap: 4px; min-height: 18px; }
     .si-chip {
-      font-size: 0.6rem;
-      padding: 1px 4px;
+      font-size: 0.68rem;
+      padding: 2px 6px;
       border-radius: 4px;
       background: #1e293b;
       border-left: 3px solid #64748b;
@@ -191,124 +150,133 @@
       container-type: size;
     }
     .board {
-      width: min(94vw, 412px, 100cqi, 100cqb);
+      width: min(100cqi, 100cqb);
       aspect-ratio: 1 / 1;
       display: grid;
-      grid-template-columns: 1.25fr repeat(9, 1fr) 1.25fr;
-      grid-template-rows: 1.25fr repeat(9, 1fr) 1.25fr;
+      grid-template-columns: 1.32fr repeat(9, 1fr) 1.32fr;
+      grid-template-rows: 1.32fr repeat(9, 1fr) 1.32fr;
       background: var(--board-bg);
       color: var(--ink);
       border: 2px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       user-select: none;
     }
     .tile {
-      border: 0.5px solid #64748b;
+      border: 0.6px solid #64748b;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 1px;
-      font-size: clamp(0.4rem, 1.15cqi, 0.72rem);
-      line-height: 1;
+      padding: 1.5px;
+      font-size: clamp(0.46rem, 1.25cqi, 0.82rem);
+      line-height: 1.05;
       overflow: hidden;
       background: #f8fafc;
       cursor: pointer;
     }
     .tile.mortgaged { background: #cbd5e1; opacity: 0.85; }
-    .tile.selected { outline: 2px solid #f59e0b; z-index: 3; }
-    .tile.corner { font-size: clamp(0.48rem, 1.35cqi, 0.85rem); font-weight: 800; text-align: center; justify-content: center; align-items: center; background: #dbeafe; }
-    .bar { height: 20%; min-height: 4px; width: 100%; }
+    .tile.selected { outline: 2.5px solid #f59e0b; z-index: 3; }
+    .tile.corner { font-size: clamp(0.54rem, 1.45cqi, 0.96rem); font-weight: 800; text-align: center; justify-content: center; align-items: center; background: #dbeafe; }
+    .bar { height: 22%; min-height: 5px; width: 100%; }
     .tile-name { font-weight: 700; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tile-price { text-align: center; color: #334155; font-size: clamp(0.38rem, 1cqi, 0.65rem); }
+    .tile-price { text-align: center; color: #334155; font-size: clamp(0.44rem, 1.1cqi, 0.74rem); }
     .houses { display: flex; gap: 1px; justify-content: center; position: absolute; top: 0; left: 0; right: 0; }
-    .house { width: clamp(3px, 0.9cqi, 7px); height: clamp(3px, 0.9cqi, 7px); background: #16a34a; border-radius: 1px; }
-    .house.hotel { width: clamp(8px, 2.2cqi, 16px); background: #dc2626; }
+    .house { width: clamp(4px, 1cqi, 8px); height: clamp(4px, 1cqi, 8px); background: #16a34a; border-radius: 1px; }
+    .house.hotel { width: clamp(10px, 2.4cqi, 18px); background: #dc2626; }
     .mortgage-tag {
       position: absolute; top: 1px; right: 1px; background: #0f172a; color: #fbbf24;
-      font-size: clamp(0.36rem, 0.95cqi, 0.62rem); font-weight: 800; padding: 0 2px; border-radius: 2px;
+      font-size: clamp(0.42rem, 1cqi, 0.68rem); font-weight: 800; padding: 0 2px; border-radius: 2px;
     }
     .owner-dot {
-      position: absolute; bottom: 1px; right: 1px; width: clamp(5px, 1.3cqi, 9px); height: clamp(5px, 1.3cqi, 9px);
-      border-radius: 50%; border: 0.5px solid #0f172a;
+      position: absolute; bottom: 1px; right: 1px; width: clamp(6px, 1.4cqi, 10px); height: clamp(6px, 1.4cqi, 10px);
+      border-radius: 50%; border: 0.6px solid #0f172a;
     }
     .tokens {
       position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 1px;
       align-content: flex-end; padding: 1px; pointer-events: none;
     }
     .token {
-      width: clamp(9px, 2.5cqi, 18px); height: clamp(9px, 2.5cqi, 18px); border-radius: 50%; color: #fff;
-      font-size: clamp(0.38rem, 1.1cqi, 0.72rem); font-weight: 800; display: grid; place-items: center; border: 1px solid #0f172a;
+      width: clamp(11px, 2.7cqi, 20px); height: clamp(11px, 2.7cqi, 20px); border-radius: 50%; color: #fff;
+      font-size: clamp(0.44rem, 1.2cqi, 0.78rem); font-weight: 800; display: grid; place-items: center; border: 1px solid #0f172a;
     }
+
+    /* Center-board HUD: players + dice + log live inside the board */
     .center-panel {
-      grid-column: 2 / 11; grid-row: 2 / 11; background: #e2e8f0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 6px; padding: 8px; text-align: center;
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      background: #0f172a;
+      color: #f8fafc;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: clamp(4px, 1.2cqi, 10px);
+      padding: clamp(6px, 1.8cqi, 16px);
+      min-height: 0;
+      min-width: 0;
     }
-    .dice-row { display: flex; gap: 8px; align-items: center; }
-    .die {
-      width: clamp(34px, 7cqi, 56px); height: clamp(34px, 7cqi, 56px); background: #fff; color: #0f172a; border-radius: 6px;
-      border: 2px solid #0f172a; display: grid; place-items: center; font-size: clamp(1rem, 3.2cqi, 1.75rem); font-weight: 900;
+    .center-players {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(3px, 0.9cqi, 8px);
     }
-    .status-text { font-size: clamp(0.76rem, 2.2cqi, 1.1rem); font-weight: 700; color: #0f172a; }
-    .ticker { font-size: clamp(0.66rem, 1.8cqi, 0.92rem); color: #334155; max-height: 2.4em; overflow: hidden; }
+    .cp-chip {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: clamp(3px, 0.8cqi, 8px);
+      font-size: clamp(0.56rem, 1.55cqi, 0.95rem);
+      line-height: 1.2;
+      cursor: pointer;
+      overflow: hidden;
+      text-align: left;
+    }
+    .cp-chip.active { border-color: #38bdf8; box-shadow: inset 0 0 0 1px #38bdf8; }
+    .cp-chip.bankrupt { opacity: 0.4; text-decoration: line-through; }
+    .cp-top { display: flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cp-cash { color: #7dd3fc; font-weight: 700; }
 
-    .inspector-bar {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 10px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; font-size: 0.74rem; cursor: pointer;
-    }
-    .inspector-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .swatch { width: 10px; height: 22px; border-radius: 3px; flex: none; background: #64748b; }
-    .inspector-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .inspector-sub { color: var(--muted); font-size: 0.66rem; }
-    .inspector-rent { text-align: right; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
-
-    /* Non-blocking inline prompt dock (never obscures the board) */
-    .prompt-drawer {
-      display: none;
-      background: #0b1324;
-      border: 1px solid #38bdf8;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    .center-stage {
+      background: #e2e8f0;
+      color: #0f172a;
       border-radius: 10px;
-      padding: 8px 10px;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 240px;
-      overflow-y: auto;
-    }
-    .prompt-drawer.open { display: flex; }
-    .prompt-head {
+      padding: clamp(6px, 1.6cqi, 14px);
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #7dd3fc;
+      justify-content: center;
+      gap: clamp(4px, 1cqi, 10px);
+      text-align: center;
     }
-    .prompt-body { font-size: 0.78rem; color: #e2e8f0; line-height: 1.3; }
-    .prompt-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    .dice-row { display: flex; gap: clamp(6px, 1.5cqi, 14px); align-items: center; }
+    .die {
+      width: clamp(34px, 6.8cqi, 64px);
+      height: clamp(34px, 6.8cqi, 64px);
+      background: #fff;
+      color: #0f172a;
+      border-radius: 8px;
+      border: 2px solid #0f172a;
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.05rem, 3.3cqi, 2rem);
+      font-weight: 900;
+    }
+    .status-text { font-size: clamp(0.76rem, 2.2cqi, 1.25rem); font-weight: 800; color: #0f172a; }
+    .center-go { padding: clamp(5px, 1.2cqi, 10px) clamp(10px, 2.4cqi, 20px); font-size: clamp(0.74rem, 1.9cqi, 1.05rem); }
 
-    .actions-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .actions-dock button { padding: 7px 4px; font-size: 0.7rem; }
-
-    .log-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
+    .center-log {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: clamp(5px, 1.1cqi, 10px);
       display: flex;
       flex-direction: column;
       min-height: 0;
+      overflow: hidden;
     }
-    .log-header {
+    .center-log-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 0.64rem;
-      font-weight: 700;
+      font-size: clamp(0.54rem, 1.35cqi, 0.82rem);
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -323,69 +291,97 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      font-size: 0.7rem;
-      line-height: 1.25;
+      font-size: clamp(0.62rem, 1.55cqi, 0.94rem);
+      line-height: 1.3;
       color: #cbd5e1;
     }
-    .log-list li:first-child { color: #f8fafc; font-weight: 600; }
+    .log-list li:first-child { color: #f8fafc; font-weight: 700; }
 
-    /* Shared Landscape / Desktop Rules */
+    .inspector-bar {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 0.86rem; cursor: pointer;
+    }
+    .inspector-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .swatch { width: 12px; height: 28px; border-radius: 3px; flex: none; background: #64748b; }
+    .inspector-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inspector-sub { color: var(--muted); font-size: 0.74rem; }
+    .inspector-rent { text-align: right; font-weight: 700; color: #7dd3fc; white-space: nowrap; font-size: 0.92rem; }
+
+    /* Non-blocking inline prompt dock */
+    .prompt-drawer {
+      display: none;
+      background: #0b1324;
+      border: 1px solid #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .prompt-drawer.open { display: flex; }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    .prompt-body { font-size: 0.84rem; color: #e2e8f0; line-height: 1.35; }
+    .prompt-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
+    .actions-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .actions-dock button { padding: 10px 6px; font-size: 0.84rem; }
+
+    /* Landscape / Desktop: Board left, Portfolio + Inspector + Prompt + Dock right */
     .app.landscape {
-      max-width: 1420px;
-      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
-      gap: 10px;
-      padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+      max-width: 1480px;
+      grid-template-columns: minmax(0, 1.45fr) minmax(360px, 460px);
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      gap: 12px;
+      padding: 12px;
     }
     .app.landscape .board-wrap { grid-column: 1; grid-row: 1 / -1; }
     .app.landscape .board { width: min(100cqi, 100cqb); max-width: none; }
     .app.landscape header,
-    .app.landscape .players-strip,
     .app.landscape .side-inspector,
     .app.landscape .inspector-bar,
     .app.landscape .prompt-drawer,
-    .app.landscape .actions-dock,
-    .app.landscape .log-panel { grid-column: 2; }
-    .app.landscape .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .app.landscape .p-groups { display: flex; }
+    .app.landscape .actions-dock { grid-column: 2; }
     .app.landscape .side-inspector { display: flex; }
-    .app.landscape .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
-    .app.landscape .log-list { font-size: 0.78rem; gap: 4px; }
 
     @media (orientation: landscape) and (min-width: 700px) {
       .app:not(.portrait) {
-        max-width: 1420px;
-        grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
-        gap: 10px;
-        padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+        max-width: 1480px;
+        grid-template-columns: minmax(0, 1.45fr) minmax(360px, 460px);
+        grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+        gap: 12px;
+        padding: 12px;
       }
       .app:not(.portrait) .board-wrap { grid-column: 1; grid-row: 1 / -1; }
       .app:not(.portrait) .board { width: min(100cqi, 100cqb); max-width: none; }
       .app:not(.portrait) header,
-      .app:not(.portrait) .players-strip,
       .app:not(.portrait) .side-inspector,
       .app:not(.portrait) .inspector-bar,
       .app:not(.portrait) .prompt-drawer,
-      .app:not(.portrait) .actions-dock,
-      .app:not(.portrait) .log-panel { grid-column: 2; }
-      .app:not(.portrait) .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-      .app:not(.portrait) .p-groups { display: flex; }
+      .app:not(.portrait) .actions-dock { grid-column: 2; }
       .app:not(.portrait) .side-inspector { display: flex; }
-      .app:not(.portrait) .actions-dock button { padding: 9px 6px; font-size: 0.78rem; }
-      .app:not(.portrait) .log-list { font-size: 0.78rem; gap: 4px; }
     }
 
-    .rent-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; background: #0f172a; border-radius: 6px; margin-top: 4px; }
-    .rent-table th, .rent-table td { padding: 3px 6px; border-bottom: 1px solid #1e293b; text-align: left; }
+    .rent-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; background: #0f172a; border-radius: 6px; margin-top: 4px; }
+    .rent-table th, .rent-table td { padding: 4px 8px; border-bottom: 1px solid #1e293b; text-align: left; }
     .rent-table td:last-child { text-align: right; font-weight: 700; }
     .rent-table tr.active-tier { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
-    .trade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
-    .trade-col { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px; }
-    .trade-list { max-height: 92px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 0.72rem; }
-    .trade-list label { display: flex; align-items: center; gap: 4px; }
+    .trade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .trade-col { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px; }
+    .trade-list { max-height: 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 0.76rem; }
+    .trade-list label { display: flex; align-items: center; gap: 5px; }
     select, input[type="number"] {
-      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 4px 6px; margin-top: 2px; font-size: 0.75rem;
+      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 5px 7px; margin-top: 2px; font-size: 0.78rem;
     }
   </style>
 </head>
@@ -394,7 +390,6 @@
     <header>
       <h1>Ponomoly</h1>
       <div class="header-actions">
-        <button id="installBtn" class="accent" style="display:none;">Install</button>
         <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait (V)">View: Auto<span class="kbd">V</span></button>
         <button id="holdBtn" class="warn" title="Toggle Hold on Your Turn (H)">Hold: ON<span class="kbd">H</span></button>
         <button id="turboBtn" title="Cycle Speed (X)">1.0x<span class="kbd">X</span></button>
@@ -402,8 +397,6 @@
         <button id="resetBtn" title="Reset Game (R)">Reset<span class="kbd">R</span></button>
       </div>
     </header>
-
-    <section class="players-strip" id="playersStrip"></section>
 
     <section class="side-inspector" aria-label="Player and property inspector">
       <div class="side-inspector-head">
@@ -431,7 +424,7 @@
     <section class="prompt-drawer" id="promptDrawer" aria-live="polite">
       <div class="prompt-head">
         <span id="promptTitle"></span>
-        <span id="promptHint" style="font-size:0.64rem;color:#94a3b8;">1-4 · Esc</span>
+        <span id="promptHint" style="font-size:0.7rem;color:#94a3b8;">1-4 · Esc</span>
       </div>
       <div class="prompt-body" id="promptBody"></div>
       <div class="prompt-actions" id="promptActions"></div>
@@ -443,14 +436,6 @@
       <button id="mortgageBtn" class="warn" title="Mortgage / Lift (M)">Mortgage<span class="kbd">M</span></button>
       <button id="tradeBtn" title="Trade (T)">Trade<span class="kbd">T</span></button>
     </div>
-
-    <section class="log-panel" aria-label="Event log">
-      <div class="log-header">
-        <span>Event Log</span>
-        <span id="logCount">0</span>
-      </div>
-      <ul class="log-list" id="logList"></ul>
-    </section>
   </div>
 
   <script>
@@ -517,7 +502,7 @@
     ];
 
     const PROP_MULTS = [1, 4, 10, 22, 30, 42];
-    const STORAGE_KEY = 'ponomoly_official_gbp_v1';
+    const STORAGE_KEY = 'ponomoly_official_gbp_v2';
     const LAYOUT_KEY = 'ponomoly_layout_v1';
     const LAYOUT_MODES = ['auto', 'landscape', 'portrait'];
     const SPEEDS = [1, 2, 4];
@@ -545,7 +530,6 @@
     let rolling = false;
     let promptActive = false;
     let promptDismissHandler = null;
-    let deferredInstall = null;
 
     function applyLayoutMode() {
       const app = document.getElementById('appRoot');
@@ -607,7 +591,7 @@
       return {
         turn: starter.id,
         dice: [1, 1],
-        status: `${starter.name} starts (rolled ${rolls[0].sum})`,
+        status: `${starter.name} starts (${rolls[0].sum})`,
         owners: {},
         houses: {},
         mortgaged: {},
@@ -615,7 +599,7 @@
         bankHotels: BANK_HOTELS,
         chanceDeck: shuffle(BASE_CARDS.map((_, i) => i)),
         chestDeck: shuffle(BASE_CARDS.map((_, i) => i)),
-        logs: [`Setup: each player dealt ${fmt(1500)}. Opening roll: ${starter.name} goes first.`],
+        logs: [`Setup: ${fmt(1500)} each. ${starter.name} opens.`],
         players
       };
     }
@@ -669,10 +653,8 @@
       const cur = state.houses[idx] || 0;
       if (cur >= 5) return false;
       const levels = getGroupLevels(tile.group);
-      const minLvl = Math.min(...levels);
-      if (cur > minLvl) return false;
-      if (cur === 4) return state.bankHotels > 0;
-      return state.bankHouses > 0;
+      if (cur > Math.min(...levels)) return false;
+      return cur === 4 ? state.bankHotels > 0 : state.bankHouses > 0;
     }
 
     function canSellOnTile(playerId, idx) {
@@ -681,10 +663,8 @@
       const cur = state.houses[idx] || 0;
       if (cur <= 0) return false;
       const levels = getGroupLevels(tile.group);
-      const maxLvl = Math.max(...levels);
-      if (cur < maxLvl) return false;
-      if (cur === 5) return state.bankHouses >= 4;
-      return true;
+      if (cur < Math.max(...levels)) return false;
+      return cur === 5 ? state.bankHouses >= 4 : true;
     }
 
     function getBuildableProps(playerId) {
@@ -718,8 +698,7 @@
       }
       const h = state.houses[i] || 0;
       if (h > 0) return tile.rent * PROP_MULTS[h];
-      const bonus = ownsMonopoly(ownerId, tile.group) ? 2 : 1;
-      return tile.rent * bonus;
+      return tile.rent * (ownsMonopoly(ownerId, tile.group) ? 2 : 1);
     }
 
     function releaseBuildingsOnTile(idx) {
@@ -826,8 +805,8 @@
 
           const leaderName = highBidderId !== null ? state.players[highBidderId].name : 'None';
           const pick = await showChoicePrompt(
-            `Auction: ${tile.name} (Face ${fmt(tile.price)})`,
-            `High bid: <strong>${highBidderId !== null ? fmt(currentBid) : '—'}</strong> (${leaderName}) · Min next: <strong>${fmt(minBid)}</strong> · Cash: <strong>${fmt(human.cash)}</strong>`,
+            `Auction: ${tile.name} (${fmt(tile.price)})`,
+            `High: <strong>${highBidderId !== null ? fmt(currentBid) : '—'}</strong> (${leaderName}) · Min: <strong>${fmt(minBid)}</strong> · Cash: <strong>${fmt(human.cash)}</strong>`,
             choices,
             { escValue: 'pass', hint: '1 drop · 2+ bid · Esc' }
           );
@@ -845,12 +824,8 @@
         }
 
         const contenders = activeIds.filter((id) => !passed.has(id));
-        if (highBidderId !== null && contenders.length === 1 && contenders[0] === highBidderId) {
-          break;
-        }
-        if (contenders.length === 0) {
-          break;
-        }
+        if (highBidderId !== null && contenders.length === 1 && contenders[0] === highBidderId) break;
+        if (contenders.length === 0) break;
 
         let anyCpuBid = false;
         for (const id of activeIds) {
@@ -874,9 +849,7 @@
           (!humanDropped && highBidderId !== 0 && state.players[0].cash >= nextMinBid()) ||
           activeIds.some((id) => id !== 0 && !passed.has(id) && id !== highBidderId && state.players[id].cash >= nextMinBid() && nextMinBid() <= (cpuCeilings[id] ?? 0));
 
-        if (!anyCpuBid && !stillCanAct) {
-          break;
-        }
+        if (!anyCpuBid && !stillCanAct) break;
       }
 
       if (highBidderId !== null && currentBid > 0) {
@@ -885,7 +858,7 @@
         state.owners[tileIdx] = winner.id;
         log(`Auction: ${winner.name} won ${tile.name} for ${fmt(currentBid)}`);
       } else {
-        log(`Auction: ${tile.name} remained unsold with Bank`);
+        log(`Auction: ${tile.name} unsold`);
       }
       render();
     }
@@ -908,7 +881,7 @@
             if (!creditor.isCPU) {
               const lift = await showChoicePrompt(
                 `Inherited Mortgaged ${TILES[k].name}`,
-                `Pay ${fmt(unmortgageCost(k))} to lift or ${fmt(interest)} interest to keep mortgaged.`,
+                `Pay ${fmt(unmortgageCost(k))} to lift or ${fmt(interest)} interest to keep.`,
                 [
                   { label: `Keep (${fmt(interest)})`, value: false },
                   { label: `Lift (${fmt(unmortgageCost(k))})`, value: true, className: 'primary' }
@@ -926,7 +899,7 @@
             }
           }
         }
-        log(`${debtor.name} bankrupt → assets transferred to ${creditor.name}`);
+        log(`${debtor.name} bankrupt → ${creditor.name}`);
       } else {
         debtor.cash = 0;
         for (let i = 0; i < debtor.gojf; i++) returnGojfCard('chanceDeck');
@@ -936,7 +909,7 @@
           delete state.owners[k];
           delete state.mortgaged[k];
         }
-        log(`${debtor.name} bankrupt to Bank → properties seized & auctioned`);
+        log(`${debtor.name} bankrupt to Bank`);
         for (const k of owned) await runAuction(k);
       }
     }
@@ -982,28 +955,6 @@
       showChoicePrompt(`${tile.name} (#${idx})`, rowsHtml, [{ label: 'Close', value: true }], { escValue: true, hint: '1 · Esc' });
     }
 
-    function getPlayerGroupBadges(playerId) {
-      return GROUP_ORDER.map((g) => {
-        const tiles = groupIndices(g);
-        const owned = tiles.filter((i) => Number(state.owners[i]) === playerId).length;
-        if (!owned) return '';
-        const full = tiles.every((i) => Number(state.owners[i]) === playerId);
-        return `<span class="p-group-pill ${full ? 'full' : ''}" title="${g} (${owned}/${tiles.length})"><span class="p-group-swatch" style="background:${COLORS[g]}"></span>${owned}/${tiles.length}</span>`;
-      }).filter(Boolean).join('');
-    }
-
-    function renderPlayers() {
-      const strip = document.getElementById('playersStrip');
-      strip.innerHTML = state.players.map((p, i) => `
-        <div class="p-chip ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}" onclick="selectedTile=${p.pos};render();">
-          <div class="p-top"><span class="dot" style="background:${p.color}"></span>${p.name}</div>
-          <div>${fmt(p.cash)}${p.jail ? ' · J' : ''}${p.gojf ? ` · ${p.gojf}F` : ''}</div>
-          ${p.isCPU ? `<div style="color:#94a3b8;font-size:0.56rem;">${p.style}</div>` : ''}
-          <div class="p-groups">${getPlayerGroupBadges(p.id) || '<span style="color:#64748b;font-size:0.6rem;">No sets</span>'}</div>
-        </div>
-      `).join('');
-    }
-
     function renderSideInspector() {
       const totalPurchasable = TILES.filter((t) => t.price).length;
       const totalOwned = Object.keys(state.owners).length;
@@ -1011,9 +962,7 @@
 
       const grid = document.getElementById('sideInspectorGrid');
       grid.innerHTML = state.players.map((p, i) => {
-        const ownedIdxs = Object.keys(state.owners)
-          .map(Number)
-          .filter((idx) => Number(state.owners[idx]) === p.id);
+        const ownedIdxs = Object.keys(state.owners).map(Number).filter((idx) => Number(state.owners[idx]) === p.id);
         const propChips = ownedIdxs.map((idx) => {
           const t = TILES[idx];
           const mort = !!state.mortgaged[idx];
@@ -1033,7 +982,7 @@
               <span>${TILES[p.pos].name}${p.jail ? ' · Jail' : ''}</span>
               <span>${ownedIdxs.length} props${p.gojf ? ` · ${p.gojf} GOJF` : ''}</span>
             </div>
-            <div class="si-props">${propChips || '<span style="color:#64748b;font-size:0.62rem;">No properties</span>'}</div>
+            <div class="si-props">${propChips || '<span style="color:#64748b;font-size:0.68rem;">No properties</span>'}</div>
           </div>
         `;
       }).join('');
@@ -1100,21 +1049,34 @@
         board.appendChild(div);
       });
 
+      const logs = state.logs || [];
       const center = document.createElement('div');
       center.className = 'center-panel';
       center.innerHTML = `
-        <div class="dice-row"><div class="die">${state.dice[0]}</div><div class="die">${state.dice[1]}</div></div>
-        <div class="status-text">${state.status}</div>
-        ${waitingForPlayerGo ? '<button id="goBtn" class="primary">Go<span class="kbd">Space</span></button>' : `<div class="ticker">${state.logs[0] || ''}</div>`}
+        <div class="center-players">
+          ${state.players.map((p, i) => `
+            <div class="cp-chip ${i === state.turn ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}" onclick="event.stopPropagation();selectedTile=${p.pos};render();">
+              <div class="cp-top"><span class="dot" style="background:${p.color}"></span>${p.name}</div>
+              <div class="cp-cash">${fmt(p.cash)}${p.jail ? ' · J' : ''}${p.gojf ? ` · ${p.gojf}F` : ''}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="center-stage">
+          <div class="dice-row"><div class="die">${state.dice[0]}</div><div class="die">${state.dice[1]}</div></div>
+          <div class="status-text">${state.status}</div>
+          ${waitingForPlayerGo ? '<button id="goBtn" class="primary center-go">Go<span class="kbd">Space</span></button>' : ''}
+        </div>
+        <div class="center-log">
+          <div class="center-log-head"><span>Event Log</span><span>${logs.length}</span></div>
+          <ul class="log-list">${logs.map((entry) => `<li>${entry}</li>`).join('')}</ul>
+        </div>
       `;
       board.appendChild(center);
+
       const goBtn = document.getElementById('goBtn');
       if (goBtn) {
         goBtn.disabled = rolling || promptActive;
-        goBtn.onclick = (e) => {
-          e.stopPropagation();
-          triggerGo();
-        };
+        goBtn.onclick = (e) => { e.stopPropagation(); triggerGo(); };
       }
     }
 
@@ -1162,21 +1124,11 @@
       document.getElementById('tradeBtn').disabled = human.bankrupt || !state.players.some((p) => p.isCPU && !p.bankrupt);
     }
 
-    function renderLog() {
-      const logs = state.logs || [];
-      document.getElementById('logCount').textContent = logs.length;
-      document.getElementById('logList').innerHTML = logs
-        .map((entry) => `<li>${entry}</li>`)
-        .join('');
-    }
-
     function render() {
-      renderPlayers();
       renderSideInspector();
       renderBoard();
       renderInspectorBar();
       renderDock();
-      renderLog();
       save();
     }
 
@@ -1261,20 +1213,14 @@
         const targetPlayer = state.players[ownerId];
         if (!targetPlayer || targetPlayer.bankrupt) continue;
 
-        const offerCash = Math.min(
-          Math.floor(TILES[targetIdx].price * (1.15 + Math.random() * 0.2)),
-          p.cash - 100
-        );
+        const offerCash = Math.min(Math.floor(TILES[targetIdx].price * (1.15 + Math.random() * 0.2)), p.cash - 100);
         if (offerCash < TILES[targetIdx].price * 0.9 || offerCash <= 0) continue;
 
         if (!targetPlayer.isCPU) {
           const accept = await showChoicePrompt(
             `${p.name} (${p.style}) wants ${TILES[targetIdx].name}`,
             `Offer <strong>${fmt(offerCash)}</strong> for <strong>${TILES[targetIdx].name}</strong> (face ${fmt(TILES[targetIdx].price)}).`,
-            [
-              { label: 'Decline', value: false },
-              { label: 'Accept', value: true, className: 'primary' }
-            ],
+            [{ label: 'Decline', value: false }, { label: 'Accept', value: true, className: 'primary' }],
             { escValue: false }
           );
           if (accept) {
@@ -1306,12 +1252,8 @@
         const reserve = p.buildReserve ?? 250;
         if (p.cash - pick.t.house >= reserve) {
           const cur = state.houses[pick.i] || 0;
-          if (cur === 4) {
-            state.bankHotels -= 1;
-            state.bankHouses += 4;
-          } else {
-            state.bankHouses -= 1;
-          }
+          if (cur === 4) { state.bankHotels -= 1; state.bankHouses += 4; }
+          else state.bankHouses -= 1;
           p.cash -= pick.t.house;
           state.houses[pick.i] = cur + 1;
           log(`${p.name} built on ${pick.t.name}`);
@@ -1322,14 +1264,8 @@
         if (sellable.length) {
           const pick = sellable[0];
           const cur = state.houses[pick.i] || 0;
-          if (cur === 5) {
-            state.bankHotels += 1;
-            state.bankHouses -= 4;
-            state.houses[pick.i] = 4;
-          } else {
-            state.bankHouses += 1;
-            state.houses[pick.i] = cur - 1;
-          }
+          if (cur === 5) { state.bankHotels += 1; state.bankHouses -= 4; state.houses[pick.i] = 4; }
+          else { state.bankHouses += 1; state.houses[pick.i] = cur - 1; }
           p.cash += houseRefund(pick.i);
           log(`${p.name} sold house on ${pick.t.name}`);
           return;
@@ -1362,10 +1298,7 @@
           render();
           return;
         }
-
-        while (state.players[state.turn].bankrupt) {
-          state.turn = (state.turn + 1) % state.players.length;
-        }
+        while (state.players[state.turn].bankrupt) state.turn = (state.turn + 1) % state.players.length;
         const p = state.players[state.turn];
 
         if (!p.isCPU && holdOnYourTurn && !rolling) {
@@ -1393,18 +1326,11 @@
               [{ label: 'No', value: false }, { label: 'Use Card', value: true, className: 'primary' }],
               { escValue: false }
             );
-            if (useCard) {
-              p.gojf -= 1;
-              returnGojfCard('chanceDeck');
-              p.jail = 0;
-              p.jailTurns = 0;
-            }
+            if (useCard) { p.gojf -= 1; returnGojfCard('chanceDeck'); p.jail = 0; p.jailTurns = 0; }
           }
           if (p.jail > 0) {
             if (isDouble) {
-              p.jail = 0;
-              p.jailTurns = 0;
-              releasedFromJailByDouble = true;
+              p.jail = 0; p.jailTurns = 0; releasedFromJailByDouble = true;
               log(`${p.name} rolled doubles to exit Jail`);
             } else if (!p.isCPU && p.jailTurns < 3 && p.cash >= 50) {
               const pay = await showChoicePrompt(
@@ -1417,25 +1343,18 @@
               else {
                 state.status = 'You stayed in Jail';
                 state.turn = (state.turn + 1) % state.players.length;
-                render();
-                scheduleLoop(900);
-                return;
+                render(); scheduleLoop(900); return;
               }
             } else if (p.jailTurns >= 3) {
               await payMoney(p.id, null, 50);
-              p.jail = 0;
-              p.jailTurns = 0;
+              p.jail = 0; p.jailTurns = 0;
               log(`${p.name} paid ${fmt(50)} after 3rd Jail roll`);
             } else if (p.isCPU && p.cash >= 220) {
-              p.cash -= 50;
-              p.jail = 0;
-              p.jailTurns = 0;
+              p.cash -= 50; p.jail = 0; p.jailTurns = 0;
             } else {
               state.status = `${p.name} in Jail`;
               state.turn = (state.turn + 1) % state.players.length;
-              render();
-              scheduleLoop(900);
-              return;
+              render(); scheduleLoop(900); return;
             }
           }
         }
@@ -1443,7 +1362,7 @@
         if (isDouble && !releasedFromJailByDouble) {
           p.doublesStreak = (p.doublesStreak || 0) + 1;
           if (p.doublesStreak >= 3) {
-            sendToJail(p, '3rd consecutive double — speeding');
+            sendToJail(p, '3rd double — speeding');
             state.status = `${p.name} speeding → Jail`;
             render();
             state.turn = (state.turn + 1) % state.players.length;
@@ -1457,18 +1376,12 @@
         const oldPos = p.pos;
         const steps = d1 + d2;
         p.pos = (p.pos + steps) % TILES.length;
-        if (p.pos < oldPos) {
-          p.cash += 200;
-          log(`${p.name} passed GO (+${fmt(200)})`);
-        }
+        if (p.pos < oldPos) { p.cash += 200; log(`${p.name} passed GO (+${fmt(200)})`); }
         selectedTile = p.pos;
         state.status = `${p.name} rolled ${steps}${isDouble ? ' (DBL)' : ''}`;
         render();
         await resolveLanding(p, steps);
-        if (p.isCPU && !p.bankrupt) {
-          cpuAutoManage(p);
-          await cpuTryTrade(p);
-        }
+        if (p.isCPU && !p.bankrupt) { cpuAutoManage(p); await cpuTryTrade(p); }
         render();
 
         if (isDouble && !releasedFromJailByDouble && !p.bankrupt && p.jail === 0) {
@@ -1503,12 +1416,8 @@
         { escValue: false }
       );
       if (ok && state.players[0].cash >= target.t.house && canBuildOnTile(0, target.i)) {
-        if (cur === 4) {
-          state.bankHotels -= 1;
-          state.bankHouses += 4;
-        } else {
-          state.bankHouses -= 1;
-        }
+        if (cur === 4) { state.bankHotels -= 1; state.bankHouses += 4; }
+        else state.bankHouses -= 1;
         state.players[0].cash -= target.t.house;
         state.houses[target.i] = cur + 1;
         log(`You built ${label.toLowerCase()} on ${target.t.name}`);
@@ -1529,14 +1438,8 @@
         { escValue: false }
       );
       if (ok && canSellOnTile(0, target.i)) {
-        if (cur === 5) {
-          state.bankHotels += 1;
-          state.bankHouses -= 4;
-          state.houses[target.i] = 4;
-        } else {
-          state.bankHouses += 1;
-          state.houses[target.i] = cur - 1;
-        }
+        if (cur === 5) { state.bankHotels += 1; state.bankHouses -= 4; state.houses[target.i] = 4; }
+        else { state.bankHouses += 1; state.houses[target.i] = cur - 1; }
         state.players[0].cash += refund;
         log(`You sold building on ${target.t.name}`);
         render();
@@ -1589,17 +1492,17 @@
             <div class="trade-col">
               <strong>Offer</strong>
               <input id="tOffCash" type="number" min="0" max="${state.players[0].cash}" value="0"/>
-              <label style="font-size:0.72rem;display:flex;gap:4px;margin-top:3px;"><input id="tOffGojf" type="checkbox" ${state.players[0].gojf ? '' : 'disabled'}/>GOJF (${state.players[0].gojf})</label>
+              <label style="font-size:0.74rem;display:flex;gap:4px;margin-top:3px;"><input id="tOffGojf" type="checkbox" ${state.players[0].gojf ? '' : 'disabled'}/>GOJF (${state.players[0].gojf})</label>
               <div class="trade-list">${humanProps.map((x) => `<label><input type="checkbox" class="tOff" value="${x.i}"/>${x.t.name}${state.mortgaged[x.i] ? ' (M)' : ''}</label>`).join('')}</div>
             </div>
             <div class="trade-col">
               <strong>Request</strong>
               <input id="tReqCash" type="number" min="0" max="${cpu.cash}" value="0"/>
-              <label style="font-size:0.72rem;display:flex;gap:4px;margin-top:3px;"><input id="tReqGojf" type="checkbox" ${cpu.gojf ? '' : 'disabled'}/>GOJF (${cpu.gojf})</label>
+              <label style="font-size:0.74rem;display:flex;gap:4px;margin-top:3px;"><input id="tReqGojf" type="checkbox" ${cpu.gojf ? '' : 'disabled'}/>GOJF (${cpu.gojf})</label>
               <div class="trade-list">${cpuProps.map((x) => `<label><input type="checkbox" class="tReq" value="${x.i}"/>${x.t.name}${state.mortgaged[x.i] ? ' (M)' : ''}</label>`).join('')}</div>
             </div>
           </div>
-          <div id="tMsg" style="margin-top:4px;font-size:0.72rem;color:#fbbf24;"></div>
+          <div id="tMsg" style="margin-top:4px;font-size:0.74rem;color:#fbbf24;"></div>
         `;
         document.getElementById('tPartner').onchange = (e) => renderTrade(Number(e.target.value));
       };
@@ -1651,34 +1554,20 @@
     function toggleHold() {
       holdOnYourTurn = !holdOnYourTurn;
       document.getElementById('holdBtn').innerHTML = `${holdOnYourTurn ? 'Hold: ON' : 'Hold: OFF'}<span class="kbd">H</span>`;
-      if (!holdOnYourTurn && waitingForPlayerGo) {
-        waitingForPlayerGo = false;
-        render();
-        scheduleLoop(120);
-      }
+      if (!holdOnYourTurn && waitingForPlayerGo) { waitingForPlayerGo = false; render(); scheduleLoop(120); }
     }
-
     function cycleSpeed() {
       speedIdx = (speedIdx + 1) % SPEEDS.length;
       document.getElementById('turboBtn').innerHTML = `${SPEEDS[speedIdx]}.0x<span class="kbd">X</span>`;
     }
-
     function toggleSound() {
       soundOn = !soundOn;
       document.getElementById('soundBtn').innerHTML = `${soundOn ? 'SFX' : 'Mute'}<span class="kbd">A</span>`;
     }
-
     function resetGame() {
-      clearLoop();
-      waitingForPlayerGo = false;
-      rolling = false;
-      stepping = false;
-      closePrompt();
-      localStorage.removeItem(STORAGE_KEY);
-      state = freshState();
-      selectedTile = 1;
-      render();
-      scheduleLoop(800);
+      clearLoop(); waitingForPlayerGo = false; rolling = false; stepping = false;
+      closePrompt(); localStorage.removeItem(STORAGE_KEY);
+      state = freshState(); selectedTile = 1; render(); scheduleLoop(800);
     }
 
     document.getElementById('layoutBtn').onclick = cycleLayout;
@@ -1695,96 +1584,36 @@
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
-        if (e.key === 'Escape' && promptDismissHandler) {
-          e.preventDefault();
-          promptDismissHandler();
-        }
+        if (e.key === 'Escape' && promptDismissHandler) { e.preventDefault(); promptDismissHandler(); }
         return;
       }
-
       if (promptActive) {
-        if (e.key === 'Escape' && promptDismissHandler) {
-          e.preventDefault();
-          promptDismissHandler();
-          return;
-        }
+        if (e.key === 'Escape' && promptDismissHandler) { e.preventDefault(); promptDismissHandler(); return; }
         const idx = Number(e.key) - 1;
         if (idx >= 0) {
           const btns = document.querySelectorAll('#promptActions button[data-choice-idx]');
-          if (btns[idx]) {
-            e.preventDefault();
-            btns[idx].click();
-            return;
-          }
+          if (btns[idx]) { e.preventDefault(); btns[idx].click(); return; }
         }
       }
-
       const key = e.key.toLowerCase();
-      if (e.code === 'Space' || (e.key === 'Enter' && waitingForPlayerGo)) {
-        e.preventDefault();
-        triggerGo();
-      } else if (key === 'b') {
-        e.preventDefault();
-        triggerBuild();
-      } else if (key === 's') {
-        e.preventDefault();
-        triggerSell();
-      } else if (key === 'm') {
-        e.preventDefault();
-        triggerMortgage();
-      } else if (key === 't') {
-        e.preventDefault();
-        openTradeDrawer();
-      } else if (key === 'i') {
-        e.preventDefault();
-        openRentDrawer();
-      } else if (key === 'h') {
-        e.preventDefault();
-        toggleHold();
-      } else if (key === 'v') {
-        e.preventDefault();
-        cycleLayout();
-      } else if (key === 'x') {
-        e.preventDefault();
-        cycleSpeed();
-      } else if (key === 'a') {
-        e.preventDefault();
-        toggleSound();
-      } else if (key === 'r') {
-        e.preventDefault();
-        resetGame();
-      }
+      if (e.code === 'Space' || (e.key === 'Enter' && waitingForPlayerGo)) { e.preventDefault(); triggerGo(); }
+      else if (key === 'b') { e.preventDefault(); triggerBuild(); }
+      else if (key === 's') { e.preventDefault(); triggerSell(); }
+      else if (key === 'm') { e.preventDefault(); triggerMortgage(); }
+      else if (key === 't') { e.preventDefault(); openTradeDrawer(); }
+      else if (key === 'i') { e.preventDefault(); openRentDrawer(); }
+      else if (key === 'h') { e.preventDefault(); toggleHold(); }
+      else if (key === 'v') { e.preventDefault(); cycleLayout(); }
+      else if (key === 'x') { e.preventDefault(); cycleSpeed(); }
+      else if (key === 'a') { e.preventDefault(); toggleSound(); }
+      else if (key === 'r') { e.preventDefault(); resetGame(); }
     });
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstall = e;
-      document.getElementById('installBtn').style.display = 'inline-block';
-    });
-    document.getElementById('installBtn').onclick = async () => {
-      if (!deferredInstall) return;
-      deferredInstall.prompt();
-      await deferredInstall.userChoice;
-      deferredInstall = null;
-      document.getElementById('installBtn').style.display = 'none';
-    };
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       const base = freshState();
       state = saved && saved.players
-        ? {
-            ...base,
-            ...saved,
-            mortgaged: saved.mortgaged || {},
-            bankHouses: saved.bankHouses ?? BANK_HOUSES,
-            bankHotels: saved.bankHotels ?? BANK_HOTELS,
-            chanceDeck: saved.chanceDeck || base.chanceDeck,
-            chestDeck: saved.chestDeck || base.chestDeck
-          }
+        ? { ...base, ...saved, mortgaged: saved.mortgaged || {}, bankHouses: saved.bankHouses ?? BANK_HOUSES, bankHotels: saved.bankHotels ?? BANK_HOTELS, chanceDeck: saved.chanceDeck || base.chanceDeck, chestDeck: saved.chestDeck || base.chestDeck }
         : base;
     } catch {
       state = freshState();
