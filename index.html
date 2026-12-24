@@ -35,7 +35,7 @@
       max-width: 460px;
       margin: 0 auto;
       display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr) auto auto minmax(64px, 92px);
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto auto minmax(64px, 92px);
       gap: 6px;
       padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
     }
@@ -68,6 +68,18 @@
     button.warn { background: #b45309; border-color: #f59e0b; }
     button.danger { background: #991b1b; border-color: #ef4444; }
     button.accent { background: #0369a1; border-color: #38bdf8; }
+    .kbd {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.58rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.3;
+      vertical-align: middle;
+    }
 
     .players-strip {
       display: grid;
@@ -253,6 +265,32 @@
     .inspector-sub { color: var(--muted); font-size: 0.66rem; }
     .inspector-rent { text-align: right; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
 
+    /* Non-blocking inline prompt dock (never obscures the board) */
+    .prompt-drawer {
+      display: none;
+      background: #0b1324;
+      border: 1px solid #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .prompt-drawer.open { display: flex; }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    .prompt-body { font-size: 0.78rem; color: #e2e8f0; line-height: 1.3; }
+    .prompt-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
     .actions-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .actions-dock button { padding: 7px 4px; font-size: 0.7rem; }
 
@@ -295,7 +333,7 @@
     .app.landscape {
       max-width: 1420px;
       grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
       gap: 10px;
       padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
     }
@@ -305,6 +343,7 @@
     .app.landscape .players-strip,
     .app.landscape .side-inspector,
     .app.landscape .inspector-bar,
+    .app.landscape .prompt-drawer,
     .app.landscape .actions-dock,
     .app.landscape .log-panel { grid-column: 2; }
     .app.landscape .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -317,7 +356,7 @@
       .app:not(.portrait) {
         max-width: 1420px;
         grid-template-columns: minmax(0, 1.35fr) minmax(340px, 460px);
-        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
         gap: 10px;
         padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
       }
@@ -327,6 +366,7 @@
       .app:not(.portrait) .players-strip,
       .app:not(.portrait) .side-inspector,
       .app:not(.portrait) .inspector-bar,
+      .app:not(.portrait) .prompt-drawer,
       .app:not(.portrait) .actions-dock,
       .app:not(.portrait) .log-panel { grid-column: 2; }
       .app:not(.portrait) .players-strip { grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -336,27 +376,16 @@
       .app:not(.portrait) .log-list { font-size: 0.78rem; gap: 4px; }
     }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
-      display: none; place-items: center; padding: 14px; z-index: 50;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      background: var(--panel); border: 1px solid #64748b; border-radius: 12px;
-      padding: 16px; max-width: 440px; width: 100%; max-height: 82dvh; overflow-y: auto;
-    }
-    .modal h3 { margin: 0 0 8px; font-size: 1rem; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
-    .rent-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #0f172a; border-radius: 6px; }
-    .rent-table th, .rent-table td { padding: 5px 8px; border-bottom: 1px solid #1e293b; text-align: left; }
+    .rent-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; background: #0f172a; border-radius: 6px; margin-top: 4px; }
+    .rent-table th, .rent-table td { padding: 3px 6px; border-bottom: 1px solid #1e293b; text-align: left; }
     .rent-table td:last-child { text-align: right; font-weight: 700; }
     .rent-table tr.active-tier { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
-    .trade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .trade-col { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px; }
-    .trade-list { max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 0.78rem; }
-    .trade-list label { display: flex; align-items: center; gap: 5px; }
+    .trade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+    .trade-col { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px; }
+    .trade-list { max-height: 92px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 0.72rem; }
+    .trade-list label { display: flex; align-items: center; gap: 4px; }
     select, input[type="number"] {
-      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 5px 6px; margin-top: 3px;
+      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 4px 6px; margin-top: 2px; font-size: 0.75rem;
     }
   </style>
 </head>
@@ -366,11 +395,11 @@
       <h1>Ponomoly</h1>
       <div class="header-actions">
         <button id="installBtn" class="accent" style="display:none;">Install</button>
-        <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait">View: Auto</button>
-        <button id="holdBtn" class="warn">Hold: ON</button>
-        <button id="turboBtn">1.0x</button>
-        <button id="soundBtn">SFX</button>
-        <button id="resetBtn">Reset</button>
+        <button id="layoutBtn" title="Cycle Auto / Landscape / Portrait (V)">View: Auto<span class="kbd">V</span></button>
+        <button id="holdBtn" class="warn" title="Toggle Hold on Your Turn (H)">Hold: ON<span class="kbd">H</span></button>
+        <button id="turboBtn" title="Cycle Speed (X)">1.0x<span class="kbd">X</span></button>
+        <button id="soundBtn" title="Toggle SFX (A)">SFX<span class="kbd">A</span></button>
+        <button id="resetBtn" title="Reset Game (R)">Reset<span class="kbd">R</span></button>
       </div>
     </header>
 
@@ -388,22 +417,31 @@
       <div class="board" id="board"></div>
     </div>
 
-    <div class="inspector-bar" id="inspectorBar" title="Tap for full rent table">
+    <div class="inspector-bar" id="inspectorBar" title="Rent table (I)">
       <div class="inspector-left">
         <div class="swatch" id="inspectorSwatch"></div>
         <div style="min-width:0;">
           <div class="inspector-title" id="inspectorTitle">Pine St</div>
-          <div class="inspector-sub" id="inspectorSub">Unowned · Tap for rent table</div>
+          <div class="inspector-sub" id="inspectorSub">Unowned · [I] for rent table</div>
         </div>
       </div>
-      <div class="inspector-rent" id="inspectorRent">₩4</div>
+      <div class="inspector-rent" id="inspectorRent">£4</div>
     </div>
 
+    <section class="prompt-drawer" id="promptDrawer" aria-live="polite">
+      <div class="prompt-head">
+        <span id="promptTitle"></span>
+        <span id="promptHint" style="font-size:0.64rem;color:#94a3b8;">1-4 · Esc</span>
+      </div>
+      <div class="prompt-body" id="promptBody"></div>
+      <div class="prompt-actions" id="promptActions"></div>
+    </section>
+
     <div class="actions-dock">
-      <button id="buildBtn">Build</button>
-      <button id="sellHouseBtn" class="danger">Sell</button>
-      <button id="mortgageBtn" class="warn">Mortgage</button>
-      <button id="tradeBtn">Trade</button>
+      <button id="buildBtn" title="Build (B)">Build<span class="kbd">B</span></button>
+      <button id="sellHouseBtn" class="danger" title="Sell (S)">Sell<span class="kbd">S</span></button>
+      <button id="mortgageBtn" class="warn" title="Mortgage / Lift (M)">Mortgage<span class="kbd">M</span></button>
+      <button id="tradeBtn" title="Trade (T)">Trade<span class="kbd">T</span></button>
     </div>
 
     <section class="log-panel" aria-label="Event log">
@@ -415,21 +453,13 @@
     </section>
   </div>
 
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <h3 id="modalTitle"></h3>
-      <div id="modalBody"></div>
-      <div class="modal-actions" id="modalActions"></div>
-    </div>
-  </div>
-
   <script>
     const COLORS = {
       brown: '#7c2d12', lblue: '#38bdf8', pink: '#db2777', orange: '#ea580c',
       red: '#dc2626', yellow: '#eab308', green: '#16a34a', dblue: '#1d4ed8'
     };
     const GROUP_ORDER = ['brown', 'lblue', 'pink', 'orange', 'red', 'yellow', 'green', 'dblue'];
-    const CURRENCY = '₩';
+    const CURRENCY = '£';
     const BANK_HOUSES = 32;
     const BANK_HOTELS = 12;
 
@@ -477,17 +507,17 @@
     ];
 
     const BASE_CARDS = [
-      { text: 'Bank error — +₩150', money: 150 },
-      { text: 'Advance to GO — collect ₩200', moveTo: 0, collectGo: true },
-      { text: 'School fees — -₩75', money: -75 },
+      { text: 'Bank error — +£150', money: 150 },
+      { text: 'Advance to GO — collect £200', moveTo: 0, collectGo: true },
+      { text: 'School fees — -£75', money: -75 },
       { text: 'Go to Jail — do not pass GO', jail: true },
-      { text: 'Dividends — +₩100', money: 100 },
-      { text: 'Speeding fine — -₩50', money: -50 },
+      { text: 'Dividends — +£100', money: 100 },
+      { text: 'Speeding fine — -£50', money: -50 },
       { text: 'Get Out of Jail Free', gojf: true }
     ];
 
     const PROP_MULTS = [1, 4, 10, 22, 30, 42];
-    const STORAGE_KEY = 'ponomoly_official_v1';
+    const STORAGE_KEY = 'ponomoly_official_gbp_v1';
     const LAYOUT_KEY = 'ponomoly_layout_v1';
     const LAYOUT_MODES = ['auto', 'landscape', 'portrait'];
     const SPEEDS = [1, 2, 4];
@@ -513,7 +543,8 @@
     let loopTimer = null;
     let stepping = false;
     let rolling = false;
-    let modalOpen = false;
+    let promptActive = false;
+    let promptDismissHandler = null;
     let deferredInstall = null;
 
     function applyLayoutMode() {
@@ -522,7 +553,7 @@
       if (layoutMode === 'portrait') app.classList.add('portrait');
       if (layoutMode === 'landscape') app.classList.add('landscape');
       const label = layoutMode === 'auto' ? 'Auto' : layoutMode === 'landscape' ? 'Land' : 'Port';
-      document.getElementById('layoutBtn').textContent = `View: ${label}`;
+      document.getElementById('layoutBtn').innerHTML = `View: ${label}<span class="kbd">V</span>`;
       try { localStorage.setItem(LAYOUT_KEY, layoutMode); } catch {}
     }
 
@@ -532,7 +563,7 @@
 
     function scheduleLoop(ms = 850) {
       clearLoop();
-      if (modalOpen || waitingForPlayerGo) return;
+      if (promptActive || waitingForPlayerGo) return;
       loopTimer = setTimeout(turboStep, Math.max(120, Math.round(ms / SPEEDS[speedIdx])));
     }
 
@@ -620,11 +651,6 @@
     function ownsMonopoly(playerId, group) {
       const idxs = groupIndices(group);
       return idxs.length > 0 && idxs.every((i) => Number(state.owners[i]) === playerId);
-    }
-
-    function hasFullGroup(playerId, group) {
-      const idxs = groupIndices(group);
-      return idxs.length > 0 && idxs.every((i) => Number(state.owners[i]) === playerId && !state.mortgaged[i]);
     }
 
     function groupHasHouses(playerId, group) {
@@ -725,49 +751,143 @@
       log(`${p.name} → Jail (${reason})`);
     }
 
+    function closePrompt() {
+      const drawer = document.getElementById('promptDrawer');
+      drawer.classList.remove('open');
+      document.getElementById('promptActions').innerHTML = '';
+      promptActive = false;
+      promptDismissHandler = null;
+    }
+
+    function showChoicePrompt(title, bodyHtml, choices, opts = {}) {
+      clearLoop();
+      return new Promise((resolve) => {
+        const drawer = document.getElementById('promptDrawer');
+        promptActive = true;
+        document.getElementById('promptTitle').textContent = title;
+        document.getElementById('promptHint').textContent = opts.hint || '1-4 · Esc';
+        document.getElementById('promptBody').innerHTML = bodyHtml;
+        const box = document.getElementById('promptActions');
+        box.innerHTML = '';
+
+        const finish = (val) => {
+          closePrompt();
+          resolve(val);
+          if (!waitingForPlayerGo) scheduleLoop(550);
+        };
+        promptDismissHandler = () => finish(opts.escValue !== undefined ? opts.escValue : false);
+
+        choices.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.dataset.choiceIdx = String(idx);
+          btn.innerHTML = `${c.label}<span class="kbd">${idx + 1}</span>`;
+          if (c.className) btn.className = c.className;
+          btn.onclick = () => finish(c.value);
+          box.appendChild(btn);
+        });
+        drawer.classList.add('open');
+      });
+    }
+
     async function runAuction(tileIdx) {
       const tile = TILES[tileIdx];
-      const bidders = state.players.filter((p) => !p.bankrupt);
-      if (!bidders.length) return;
+      const activeIds = state.players.filter((p) => !p.bankrupt).map((p) => p.id);
+      if (!activeIds.length) return;
 
-      let highestBid = 0;
-      let highestBidder = null;
+      const passed = new Set();
+      let currentBid = 0;
+      let highBidderId = null;
+      let humanDropped = state.players[0].bankrupt;
 
-      if (!state.players[0].bankrupt) {
-        const startBid = Math.min(10, state.players[0].cash);
-        const humanBid = startBid > 0 ? await showChoiceModal(
-          `Auction: ${tile.name}`,
-          `<p style="font-size:0.85rem;color:#cbd5e1;">Bidding starts at ${fmt(10)}. Face value: ${fmt(tile.price)}. Your cash: ${fmt(state.players[0].cash)}</p>`,
-          [
-            { label: 'Pass', value: 0 },
-            { label: `Bid ${fmt(10)}`, value: 10, className: 'primary' },
-            ...(state.players[0].cash >= 25 ? [{ label: `Bid ${fmt(25)}`, value: 25, className: 'accent' }] : []),
-            ...(state.players[0].cash >= Math.floor(tile.price * 0.7) ? [{ label: `Bid ${fmt(Math.floor(tile.price * 0.7))}`, value: Math.floor(tile.price * 0.7), className: 'warn' }] : [])
-          ]
-        ) : 0;
-        if (humanBid > 0 && state.players[0].cash >= humanBid) {
-          highestBid = humanBid;
-          highestBidder = state.players[0];
+      const cpuCeilings = {};
+      for (const p of state.players) {
+        if (!p.isCPU || p.bankrupt) continue;
+        const mult = p.style === 'aggressive' ? 1.05 : p.style === 'cautious' ? 0.65 : 0.85;
+        const reserve = p.buyReserve ?? 180;
+        cpuCeilings[p.id] = Math.min(p.cash, Math.max(0, Math.floor(tile.price * mult) - Math.floor(reserve * 0.2)));
+      }
+
+      const nextMinBid = () => (highBidderId === null ? 10 : currentBid + 1);
+
+      while (true) {
+        const minBid = nextMinBid();
+        const human = state.players[0];
+
+        if (!humanDropped && highBidderId !== 0 && human.cash >= minBid) {
+          const choices = [{ label: 'Drop Out', value: 'pass' }];
+          const inc1 = minBid;
+          const inc5 = minBid + 4;
+          const inc25 = minBid + 24;
+          choices.push({ label: `Bid ${fmt(inc1)}`, value: inc1, className: 'primary' });
+          if (human.cash >= inc5) choices.push({ label: `Bid ${fmt(inc5)}`, value: inc5, className: 'accent' });
+          if (human.cash >= inc25 && inc25 <= tile.price * 1.5) {
+            choices.push({ label: `Bid ${fmt(inc25)}`, value: inc25, className: 'warn' });
+          }
+
+          const leaderName = highBidderId !== null ? state.players[highBidderId].name : 'None';
+          const pick = await showChoicePrompt(
+            `Auction: ${tile.name} (Face ${fmt(tile.price)})`,
+            `High bid: <strong>${highBidderId !== null ? fmt(currentBid) : '—'}</strong> (${leaderName}) · Min next: <strong>${fmt(minBid)}</strong> · Cash: <strong>${fmt(human.cash)}</strong>`,
+            choices,
+            { escValue: 'pass', hint: '1 drop · 2+ bid · Esc' }
+          );
+
+          if (pick === 'pass') {
+            humanDropped = true;
+            passed.add(0);
+          } else if (typeof pick === 'number' && pick >= minBid && pick <= human.cash) {
+            currentBid = pick;
+            highBidderId = 0;
+            passed.delete(0);
+            log(`Auction: You bid ${fmt(currentBid)} on ${tile.name}`);
+            render();
+          }
+        }
+
+        const contenders = activeIds.filter((id) => !passed.has(id));
+        if (highBidderId !== null && contenders.length === 1 && contenders[0] === highBidderId) {
+          break;
+        }
+        if (contenders.length === 0) {
+          break;
+        }
+
+        let anyCpuBid = false;
+        for (const id of activeIds) {
+          if (id === 0 || passed.has(id) || id === highBidderId) continue;
+          const cpu = state.players[id];
+          const req = nextMinBid();
+          const ceiling = cpuCeilings[id] ?? 0;
+          if (cpu.cash >= req && req <= ceiling) {
+            const step = req === 10 && Math.random() < 0.4 ? 10 : req + (Math.random() < 0.35 ? Math.min(10, ceiling - req) : 0);
+            currentBid = Math.min(cpu.cash, Math.max(req, step));
+            highBidderId = id;
+            anyCpuBid = true;
+            log(`Auction: ${cpu.name} bid ${fmt(currentBid)} on ${tile.name}`);
+            render();
+          } else {
+            passed.add(id);
+          }
+        }
+
+        const stillCanAct =
+          (!humanDropped && highBidderId !== 0 && state.players[0].cash >= nextMinBid()) ||
+          activeIds.some((id) => id !== 0 && !passed.has(id) && id !== highBidderId && state.players[id].cash >= nextMinBid() && nextMinBid() <= (cpuCeilings[id] ?? 0));
+
+        if (!anyCpuBid && !stillCanAct) {
+          break;
         }
       }
 
-      for (const cpu of bidders) {
-        if (!cpu.isCPU) continue;
-        const maxBid = Math.min(cpu.cash - 50, Math.floor(tile.price * (cpu.style === 'aggressive' ? 0.95 : 0.75)));
-        const candidate = Math.max(10, maxBid);
-        if (maxBid >= 10 && candidate > highestBid) {
-          highestBid = candidate;
-          highestBidder = cpu;
-        }
-      }
-
-      if (highestBidder && highestBid > 0) {
-        highestBidder.cash -= highestBid;
-        state.owners[tileIdx] = highestBidder.id;
-        log(`Auction: ${highestBidder.name} won ${tile.name} for ${fmt(highestBid)}`);
+      if (highBidderId !== null && currentBid > 0) {
+        const winner = state.players[highBidderId];
+        winner.cash -= currentBid;
+        state.owners[tileIdx] = winner.id;
+        log(`Auction: ${winner.name} won ${tile.name} for ${fmt(currentBid)}`);
       } else {
         log(`Auction: ${tile.name} remained unsold with Bank`);
       }
+      render();
     }
 
     async function handleBankruptcy(debtor, creditorId) {
@@ -786,13 +906,14 @@
           if (state.mortgaged[k]) {
             const interest = Math.ceil(mortgageValue(k) * 0.1);
             if (!creditor.isCPU) {
-              const lift = await showChoiceModal(
+              const lift = await showChoicePrompt(
                 `Inherited Mortgaged ${TILES[k].name}`,
-                `<p style="font-size:0.85rem;color:#cbd5e1;">Pay ${fmt(unmortgageCost(k))} to unmortgage, or ${fmt(interest)} interest to keep mortgaged.</p>`,
+                `Pay ${fmt(unmortgageCost(k))} to lift or ${fmt(interest)} interest to keep mortgaged.`,
                 [
                   { label: `Keep (${fmt(interest)})`, value: false },
-                  { label: `Unmortgage (${fmt(unmortgageCost(k))})`, value: true, className: 'primary' }
-                ]
+                  { label: `Lift (${fmt(unmortgageCost(k))})`, value: true, className: 'primary' }
+                ],
+                { escValue: false }
               );
               if (lift && creditor.cash >= unmortgageCost(k)) {
                 creditor.cash -= unmortgageCost(k);
@@ -831,39 +952,14 @@
       return false;
     }
 
-    function showChoiceModal(title, bodyHtml, choices) {
-      clearLoop();
-      return new Promise((resolve) => {
-        const backdrop = document.getElementById('modalBackdrop');
-        modalOpen = true;
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalBody').innerHTML = bodyHtml;
-        const box = document.getElementById('modalActions');
-        box.innerHTML = '';
-        choices.forEach((c) => {
-          const btn = document.createElement('button');
-          btn.textContent = c.label;
-          if (c.className) btn.className = c.className;
-          btn.onclick = () => {
-            backdrop.classList.remove('open');
-            modalOpen = false;
-            resolve(c.value);
-            if (!waitingForPlayerGo) scheduleLoop(550);
-          };
-          box.appendChild(btn);
-        });
-        backdrop.classList.add('open');
-      });
-    }
-
-    function openRentModal() {
+    function openRentDrawer() {
       const idx = selectedTile;
       const tile = TILES[idx];
       const ownerId = state.owners[idx];
       const owner = ownerId !== undefined ? state.players[ownerId] : null;
       const h = state.houses[idx] || 0;
       const isMort = !!state.mortgaged[idx];
-      let rowsHtml = `<p style="font-size:0.85rem;color:#cbd5e1;">Owner: ${owner ? owner.name : 'Unowned'} · ${isMort ? 'Mortgaged' : `Houses: ${h}`}</p>`;
+      let rowsHtml = `Owner: ${owner ? owner.name : 'Unowned'} · ${isMort ? 'Mortgaged' : `Houses: ${h}`}`;
 
       if (tile.type === 'prop') {
         const mono = owner && !isMort && h === 0 && ownsMonopoly(ownerId, tile.group);
@@ -883,7 +979,7 @@
         rowsHtml += `<table class="rent-table"><tbody><tr><td>1 Utility</td><td>4× Dice</td></tr><tr><td>2 Utilities</td><td>10× Dice</td></tr></tbody></table>`;
       }
 
-      showChoiceModal(`${tile.name} (#${idx})`, rowsHtml, [{ label: 'Close', value: true }]);
+      showChoicePrompt(`${tile.name} (#${idx})`, rowsHtml, [{ label: 'Close', value: true }], { escValue: true, hint: '1 · Esc' });
     }
 
     function getPlayerGroupBadges(playerId) {
@@ -1009,23 +1105,27 @@
       center.innerHTML = `
         <div class="dice-row"><div class="die">${state.dice[0]}</div><div class="die">${state.dice[1]}</div></div>
         <div class="status-text">${state.status}</div>
-        ${waitingForPlayerGo ? '<button id="goBtn" class="primary">Your Turn — Go</button>' : `<div class="ticker">${state.logs[0] || ''}</div>`}
+        ${waitingForPlayerGo ? '<button id="goBtn" class="primary">Go<span class="kbd">Space</span></button>' : `<div class="ticker">${state.logs[0] || ''}</div>`}
       `;
       board.appendChild(center);
       const goBtn = document.getElementById('goBtn');
       if (goBtn) {
-        goBtn.disabled = rolling || modalOpen;
+        goBtn.disabled = rolling || promptActive;
         goBtn.onclick = (e) => {
           e.stopPropagation();
-          if (rolling || stepping || modalOpen) return;
-          waitingForPlayerGo = false;
-          rolling = true;
-          state.status = 'Rolling...';
-          render();
-          clearLoop();
-          turboStep();
+          triggerGo();
         };
       }
+    }
+
+    function triggerGo() {
+      if (!waitingForPlayerGo || rolling || stepping || promptActive) return;
+      waitingForPlayerGo = false;
+      rolling = true;
+      state.status = 'Rolling...';
+      render();
+      clearLoop();
+      turboStep();
     }
 
     function renderInspectorBar() {
@@ -1035,7 +1135,7 @@
       const isMort = !!state.mortgaged[selectedTile];
       document.getElementById('inspectorSwatch').style.background = tile.group ? COLORS[tile.group] : '#475569';
       document.getElementById('inspectorTitle').textContent = `${tile.name} (${owner ? owner.name : 'Free'})`;
-      document.getElementById('inspectorSub').textContent = isMort ? `Mortgaged · ${fmt(unmortgageCost(selectedTile))} lift` : `Houses: ${state.houses[selectedTile] || 0} · Tap for table`;
+      document.getElementById('inspectorSub').textContent = isMort ? `Mortgaged · ${fmt(unmortgageCost(selectedTile))} lift` : `Houses: ${state.houses[selectedTile] || 0} · [I] table`;
       document.getElementById('inspectorRent').textContent = isMort ? fmt(0) : tile.rent ? `${fmt(tile.rent)}+` : '—';
     }
 
@@ -1046,18 +1146,18 @@
       const sellBtn = document.getElementById('sellHouseBtn');
       const targetSell = sellable.find((x) => x.i === selectedTile) || sellable[0];
       sellBtn.disabled = human.bankrupt || !sellable.length;
-      sellBtn.textContent = targetSell ? `Sell +${fmt(houseRefund(targetSell.i))}` : 'Sell';
+      sellBtn.innerHTML = `${targetSell ? `Sell +${fmt(houseRefund(targetSell.i))}` : 'Sell'}<span class="kbd">S</span>`;
 
       const mortBtn = document.getElementById('mortgageBtn');
       if (canUnmortgageTile(0, selectedTile)) {
         mortBtn.disabled = false;
-        mortBtn.textContent = `Lift ${fmt(unmortgageCost(selectedTile))}`;
+        mortBtn.innerHTML = `Lift ${fmt(unmortgageCost(selectedTile))}<span class="kbd">M</span>`;
       } else if (canMortgageTile(0, selectedTile)) {
         mortBtn.disabled = false;
-        mortBtn.textContent = `Mort +${fmt(mortgageValue(selectedTile))}`;
+        mortBtn.innerHTML = `Mort +${fmt(mortgageValue(selectedTile))}<span class="kbd">M</span>`;
       } else {
         mortBtn.disabled = true;
-        mortBtn.textContent = 'Mortgage';
+        mortBtn.innerHTML = `Mortgage<span class="kbd">M</span>`;
       }
       document.getElementById('tradeBtn').disabled = human.bankrupt || !state.players.some((p) => p.isCPU && !p.bankrupt);
     }
@@ -1110,13 +1210,14 @@
               await runAuction(p.pos);
               return;
             }
-            const buy = await showChoiceModal(
+            const buy = await showChoicePrompt(
               `Buy ${tile.name}?`,
-              `<p style="font-size:0.86rem;color:#cbd5e1;">Price: <strong>${fmt(tile.price)}</strong> · Base rent: <strong>${fmt(tile.rent)}</strong><br/>Your cash: <strong>${fmt(p.cash)}</strong></p>`,
+              `Price <strong>${fmt(tile.price)}</strong> · Rent <strong>${fmt(tile.rent)}</strong> · Cash <strong>${fmt(p.cash)}</strong>`,
               [
                 { label: 'Auction', value: false },
                 { label: `Buy ${fmt(tile.price)}`, value: true, className: 'primary' }
-              ]
+              ],
+              { escValue: false }
             );
             if (buy) {
               p.cash -= tile.price;
@@ -1167,13 +1268,14 @@
         if (offerCash < TILES[targetIdx].price * 0.9 || offerCash <= 0) continue;
 
         if (!targetPlayer.isCPU) {
-          const accept = await showChoiceModal(
+          const accept = await showChoicePrompt(
             `${p.name} (${p.style}) wants ${TILES[targetIdx].name}`,
-            `<p style="font-size:0.86rem;color:#cbd5e1;">Offer: <strong>${fmt(offerCash)}</strong> cash for <strong>${TILES[targetIdx].name}</strong> (face value ${fmt(TILES[targetIdx].price)}).</p>`,
+            `Offer <strong>${fmt(offerCash)}</strong> for <strong>${TILES[targetIdx].name}</strong> (face ${fmt(TILES[targetIdx].price)}).`,
             [
               { label: 'Decline', value: false },
               { label: 'Accept', value: true, className: 'primary' }
-            ]
+            ],
+            { escValue: false }
           );
           if (accept) {
             p.cash -= offerCash;
@@ -1249,7 +1351,7 @@
     }
 
     async function turboStep() {
-      if (stepping || modalOpen) return;
+      if (stepping || promptActive) return;
       if (waitingForPlayerGo && !rolling) return;
       stepping = true;
       clearLoop();
@@ -1269,7 +1371,7 @@
         if (!p.isCPU && holdOnYourTurn && !rolling) {
           waitingForPlayerGo = true;
           stepping = false;
-          state.status = 'Your turn — manage or tap Go';
+          state.status = 'Your turn — [Space] Go';
           render();
           return;
         }
@@ -1285,10 +1387,11 @@
         if (p.jail > 0) {
           p.jailTurns = (p.jailTurns || 0) + 1;
           if (p.gojf > 0 && !p.isCPU) {
-            const useCard = await showChoiceModal(
+            const useCard = await showChoicePrompt(
               'Use Get Out of Jail Free?',
-              `<p style="font-size:0.86rem;color:#cbd5e1;">You have ${p.gojf} card(s). Use one to leave Jail and roll now?</p>`,
-              [{ label: 'No', value: false }, { label: 'Use Card', value: true, className: 'primary' }]
+              `${p.gojf} card(s) available. Use one to leave Jail and roll?`,
+              [{ label: 'No', value: false }, { label: 'Use Card', value: true, className: 'primary' }],
+              { escValue: false }
             );
             if (useCard) {
               p.gojf -= 1;
@@ -1304,10 +1407,11 @@
               releasedFromJailByDouble = true;
               log(`${p.name} rolled doubles to exit Jail`);
             } else if (!p.isCPU && p.jailTurns < 3 && p.cash >= 50) {
-              const pay = await showChoiceModal(
+              const pay = await showChoicePrompt(
                 'Leave Jail?',
-                `<p style="font-size:0.86rem;color:#cbd5e1;">Rolled ${d1}+${d2}. Pay ${fmt(50)} to leave now or stay (turn ${p.jailTurns}/3)?</p>`,
-                [{ label: 'Stay', value: false }, { label: `Pay ${fmt(50)}`, value: true, className: 'primary' }]
+                `Rolled ${d1}+${d2}. Pay ${fmt(50)} or stay (turn ${p.jailTurns}/3)?`,
+                [{ label: 'Stay', value: false }, { label: `Pay ${fmt(50)}`, value: true, className: 'primary' }],
+                { escValue: false }
               );
               if (pay) { p.cash -= 50; p.jail = 0; p.jailTurns = 0; }
               else {
@@ -1381,22 +1485,22 @@
       }
     }
 
-    document.getElementById('layoutBtn').onclick = () => {
+    function cycleLayout() {
       layoutMode = LAYOUT_MODES[(LAYOUT_MODES.indexOf(layoutMode) + 1) % LAYOUT_MODES.length];
       applyLayoutMode();
-    };
-    document.getElementById('inspectorBar').onclick = openRentModal;
+    }
 
-    document.getElementById('buildBtn').onclick = async () => {
+    async function triggerBuild() {
       const opts = getBuildableProps(0);
       if (!opts.length) return;
       const target = opts.find((x) => x.i === selectedTile) || opts[0];
       const cur = state.houses[target.i] || 0;
       const label = cur === 4 ? 'Hotel' : 'House';
-      const ok = await showChoiceModal(
+      const ok = await showChoicePrompt(
         `Build ${label} on ${target.t.name}?`,
-        `<p style="font-size:0.86rem;color:#cbd5e1;">Cost: <strong>${fmt(target.t.house)}</strong> · Level: ${cur}/5 · Cash: ${fmt(state.players[0].cash)}</p>`,
-        [{ label: 'Cancel', value: false }, { label: 'Build', value: true, className: 'primary' }]
+        `Cost <strong>${fmt(target.t.house)}</strong> · Level ${cur}/5 · Cash ${fmt(state.players[0].cash)}`,
+        [{ label: 'Cancel', value: false }, { label: 'Build', value: true, className: 'primary' }],
+        { escValue: false }
       );
       if (ok && state.players[0].cash >= target.t.house && canBuildOnTile(0, target.i)) {
         if (cur === 4) {
@@ -1410,18 +1514,19 @@
         log(`You built ${label.toLowerCase()} on ${target.t.name}`);
         render();
       }
-    };
+    }
 
-    document.getElementById('sellHouseBtn').onclick = async () => {
+    async function triggerSell() {
       const opts = getSellableProps(0);
       if (!opts.length) return;
       const target = opts.find((x) => x.i === selectedTile) || opts[0];
       const cur = state.houses[target.i] || 0;
       const refund = houseRefund(target.i);
-      const ok = await showChoiceModal(
+      const ok = await showChoicePrompt(
         `Sell ${cur === 5 ? 'hotel' : 'house'} on ${target.t.name}?`,
-        `<p style="font-size:0.86rem;color:#cbd5e1;">Refund: <strong>+${fmt(refund)}</strong> · Level: ${cur}/5</p>`,
-        [{ label: 'Cancel', value: false }, { label: 'Sell', value: true, className: 'danger' }]
+        `Refund <strong>+${fmt(refund)}</strong> · Level ${cur}/5`,
+        [{ label: 'Cancel', value: false }, { label: 'Sell', value: true, className: 'danger' }],
+        { escValue: false }
       );
       if (ok && canSellOnTile(0, target.i)) {
         if (cur === 5) {
@@ -1436,30 +1541,32 @@
         log(`You sold building on ${target.t.name}`);
         render();
       }
-    };
+    }
 
-    document.getElementById('mortgageBtn').onclick = async () => {
+    async function triggerMortgage() {
       const idx = selectedTile;
       if (canUnmortgageTile(0, idx)) {
         const cost = unmortgageCost(idx);
-        const ok = await showChoiceModal(
+        const ok = await showChoicePrompt(
           `Lift mortgage on ${TILES[idx].name}?`,
-          `<p style="font-size:0.86rem;color:#cbd5e1;">Pay <strong>${fmt(cost)}</strong> (mortgage + 10% interest).</p>`,
-          [{ label: 'Cancel', value: false }, { label: 'Lift', value: true, className: 'primary' }]
+          `Pay <strong>${fmt(cost)}</strong> (mortgage + 10% interest).`,
+          [{ label: 'Cancel', value: false }, { label: 'Lift', value: true, className: 'primary' }],
+          { escValue: false }
         );
         if (ok) { state.players[0].cash -= cost; delete state.mortgaged[idx]; log(`You lifted ${TILES[idx].name}`); render(); }
       } else if (canMortgageTile(0, idx)) {
         const val = mortgageValue(idx);
-        const ok = await showChoiceModal(
+        const ok = await showChoicePrompt(
           `Mortgage ${TILES[idx].name}?`,
-          `<p style="font-size:0.86rem;color:#cbd5e1;">Receive <strong>+${fmt(val)}</strong>. Rent becomes ${fmt(0)} while mortgaged.</p>`,
-          [{ label: 'Cancel', value: false }, { label: 'Mortgage', value: true, className: 'warn' }]
+          `Receive <strong>+${fmt(val)}</strong>. Rent becomes ${fmt(0)} while mortgaged.`,
+          [{ label: 'Cancel', value: false }, { label: 'Mortgage', value: true, className: 'warn' }],
+          { escValue: false }
         );
         if (ok) { state.players[0].cash += val; state.mortgaged[idx] = true; log(`You mortgaged ${TILES[idx].name}`); render(); }
       }
-    };
+    }
 
-    document.getElementById('tradeBtn').onclick = () => {
+    function openTradeDrawer() {
       const cpus = state.players.filter((p) => p.isCPU && !p.bankrupt);
       if (!cpus.length) return;
       clearLoop();
@@ -1469,38 +1576,41 @@
         return !(t.group && groupHasHouses(pid, t.group));
       };
       const humanProps = TILES.map((t, i) => ({ t, i })).filter((x) => canTradeProp(0, x.i));
-      const backdrop = document.getElementById('modalBackdrop');
-      modalOpen = true;
+      const drawer = document.getElementById('promptDrawer');
+      promptActive = true;
+      promptDismissHandler = () => { closePrompt(); if (!waitingForPlayerGo) scheduleLoop(550); };
+
       const renderTrade = (pid) => {
         const cpu = state.players[pid];
         const cpuProps = TILES.map((t, i) => ({ t, i })).filter((x) => canTradeProp(pid, x.i));
-        document.getElementById('modalBody').innerHTML = `
+        document.getElementById('promptBody').innerHTML = `
           <select id="tPartner">${cpus.map((c) => `<option value="${c.id}" ${c.id===pid?'selected':''}>${c.name} (${c.style} · ${fmt(c.cash)} · ${c.gojf} GOJF)</option>`).join('')}</select>
           <div class="trade-grid">
             <div class="trade-col">
               <strong>Offer</strong>
               <input id="tOffCash" type="number" min="0" max="${state.players[0].cash}" value="0"/>
-              <label style="font-size:0.75rem;display:flex;gap:4px;margin-top:4px;"><input id="tOffGojf" type="checkbox" ${state.players[0].gojf ? '' : 'disabled'}/>GOJF (${state.players[0].gojf})</label>
+              <label style="font-size:0.72rem;display:flex;gap:4px;margin-top:3px;"><input id="tOffGojf" type="checkbox" ${state.players[0].gojf ? '' : 'disabled'}/>GOJF (${state.players[0].gojf})</label>
               <div class="trade-list">${humanProps.map((x) => `<label><input type="checkbox" class="tOff" value="${x.i}"/>${x.t.name}${state.mortgaged[x.i] ? ' (M)' : ''}</label>`).join('')}</div>
             </div>
             <div class="trade-col">
               <strong>Request</strong>
               <input id="tReqCash" type="number" min="0" max="${cpu.cash}" value="0"/>
-              <label style="font-size:0.75rem;display:flex;gap:4px;margin-top:4px;"><input id="tReqGojf" type="checkbox" ${cpu.gojf ? '' : 'disabled'}/>GOJF (${cpu.gojf})</label>
+              <label style="font-size:0.72rem;display:flex;gap:4px;margin-top:3px;"><input id="tReqGojf" type="checkbox" ${cpu.gojf ? '' : 'disabled'}/>GOJF (${cpu.gojf})</label>
               <div class="trade-list">${cpuProps.map((x) => `<label><input type="checkbox" class="tReq" value="${x.i}"/>${x.t.name}${state.mortgaged[x.i] ? ' (M)' : ''}</label>`).join('')}</div>
             </div>
           </div>
-          <div id="tMsg" style="margin-top:6px;font-size:0.78rem;color:#fbbf24;"></div>
+          <div id="tMsg" style="margin-top:4px;font-size:0.72rem;color:#fbbf24;"></div>
         `;
         document.getElementById('tPartner').onchange = (e) => renderTrade(Number(e.target.value));
       };
-      document.getElementById('modalTitle').textContent = 'Trade';
+      document.getElementById('promptTitle').textContent = 'Trade';
+      document.getElementById('promptHint').textContent = 'Esc close';
       renderTrade(cpus[0].id);
-      const box = document.getElementById('modalActions');
+      const box = document.getElementById('promptActions');
       box.innerHTML = '';
       const cancel = document.createElement('button');
-      cancel.textContent = 'Close';
-      cancel.onclick = () => { backdrop.classList.remove('open'); modalOpen = false; if (!waitingForPlayerGo) scheduleLoop(550); };
+      cancel.innerHTML = 'Close<span class="kbd">Esc</span>';
+      cancel.onclick = promptDismissHandler;
       const send = document.createElement('button');
       send.className = 'primary';
       send.textContent = 'Send';
@@ -1531,44 +1641,120 @@
         reqP.forEach((i) => { state.owners[i] = 0; });
         log(`Traded with ${cpu.name}`);
         render();
-        backdrop.classList.remove('open');
-        modalOpen = false;
+        closePrompt();
         if (!waitingForPlayerGo) scheduleLoop(550);
       };
       box.append(cancel, send);
-      backdrop.classList.add('open');
-    };
+      drawer.classList.add('open');
+    }
 
-    document.getElementById('holdBtn').onclick = (e) => {
+    function toggleHold() {
       holdOnYourTurn = !holdOnYourTurn;
-      e.target.textContent = holdOnYourTurn ? 'Hold: ON' : 'Hold: OFF';
+      document.getElementById('holdBtn').innerHTML = `${holdOnYourTurn ? 'Hold: ON' : 'Hold: OFF'}<span class="kbd">H</span>`;
       if (!holdOnYourTurn && waitingForPlayerGo) {
         waitingForPlayerGo = false;
         render();
         scheduleLoop(120);
       }
-    };
-    document.getElementById('turboBtn').onclick = (e) => {
+    }
+
+    function cycleSpeed() {
       speedIdx = (speedIdx + 1) % SPEEDS.length;
-      e.target.textContent = `${SPEEDS[speedIdx]}.0x`;
-    };
-    document.getElementById('soundBtn').onclick = (e) => {
+      document.getElementById('turboBtn').innerHTML = `${SPEEDS[speedIdx]}.0x<span class="kbd">X</span>`;
+    }
+
+    function toggleSound() {
       soundOn = !soundOn;
-      e.target.textContent = soundOn ? 'SFX' : 'Mute';
-    };
-    document.getElementById('resetBtn').onclick = () => {
+      document.getElementById('soundBtn').innerHTML = `${soundOn ? 'SFX' : 'Mute'}<span class="kbd">A</span>`;
+    }
+
+    function resetGame() {
       clearLoop();
       waitingForPlayerGo = false;
       rolling = false;
       stepping = false;
-      modalOpen = false;
-      document.getElementById('modalBackdrop').classList.remove('open');
+      closePrompt();
       localStorage.removeItem(STORAGE_KEY);
       state = freshState();
       selectedTile = 1;
       render();
       scheduleLoop(800);
-    };
+    }
+
+    document.getElementById('layoutBtn').onclick = cycleLayout;
+    document.getElementById('inspectorBar').onclick = openRentDrawer;
+    document.getElementById('buildBtn').onclick = triggerBuild;
+    document.getElementById('sellHouseBtn').onclick = triggerSell;
+    document.getElementById('mortgageBtn').onclick = triggerMortgage;
+    document.getElementById('tradeBtn').onclick = openTradeDrawer;
+    document.getElementById('holdBtn').onclick = toggleHold;
+    document.getElementById('turboBtn').onclick = cycleSpeed;
+    document.getElementById('soundBtn').onclick = toggleSound;
+    document.getElementById('resetBtn').onclick = resetGame;
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+        if (e.key === 'Escape' && promptDismissHandler) {
+          e.preventDefault();
+          promptDismissHandler();
+        }
+        return;
+      }
+
+      if (promptActive) {
+        if (e.key === 'Escape' && promptDismissHandler) {
+          e.preventDefault();
+          promptDismissHandler();
+          return;
+        }
+        const idx = Number(e.key) - 1;
+        if (idx >= 0) {
+          const btns = document.querySelectorAll('#promptActions button[data-choice-idx]');
+          if (btns[idx]) {
+            e.preventDefault();
+            btns[idx].click();
+            return;
+          }
+        }
+      }
+
+      const key = e.key.toLowerCase();
+      if (e.code === 'Space' || (e.key === 'Enter' && waitingForPlayerGo)) {
+        e.preventDefault();
+        triggerGo();
+      } else if (key === 'b') {
+        e.preventDefault();
+        triggerBuild();
+      } else if (key === 's') {
+        e.preventDefault();
+        triggerSell();
+      } else if (key === 'm') {
+        e.preventDefault();
+        triggerMortgage();
+      } else if (key === 't') {
+        e.preventDefault();
+        openTradeDrawer();
+      } else if (key === 'i') {
+        e.preventDefault();
+        openRentDrawer();
+      } else if (key === 'h') {
+        e.preventDefault();
+        toggleHold();
+      } else if (key === 'v') {
+        e.preventDefault();
+        cycleLayout();
+      } else if (key === 'x') {
+        e.preventDefault();
+        cycleSpeed();
+      } else if (key === 'a') {
+        e.preventDefault();
+        toggleSound();
+      } else if (key === 'r') {
+        e.preventDefault();
+        resetGame();
+      }
+    });
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
